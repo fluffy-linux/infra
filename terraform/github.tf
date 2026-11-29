@@ -77,6 +77,27 @@ resource "github_repository" "own" {
   }
 }
 
+# Terraform's own state, as a backup: the git remote of the pass store
+# scripts/tf keeps it in (~/.local/share/fluffy-infra-state), so it holds
+# only that store's GPG-encrypted state and its history.  Private, and
+# never anything else: the store with the tokens has no remote at all.
+resource "github_repository" "infra_state" {
+  name        = "infra-state"
+  description = "Terraform state of fluffy-linux/infra, GPG-encrypted (a pass store)"
+  visibility  = "private"
+
+  has_issues    = false
+  has_projects  = false
+  has_wiki      = false
+  has_downloads = false
+
+  archive_on_destroy = true
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 # GitHub Actions only in the fluffy repository, and only its own workflows
 # (no third-party actions): the one workflow there starts a Buildkite agent
 # for one CI job of Fluffy's (the gha queue; see buildkite.tf).  The forks

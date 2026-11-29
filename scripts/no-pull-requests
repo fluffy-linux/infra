@@ -20,7 +20,7 @@ api() {
 
 repos=$(python3 -I -c 'import json, sys; print("\n".join(sorted(json.load(open(sys.argv[1]))["repos"])))' terraform/repos.auto.tfvars.json)
 changed=0
-for repo in fluffy infra $repos
+for repo in fluffy infra infra-state $repos
 do
     on=$(api "https://api.github.com/repos/fluffy-linux/$repo" |
         python3 -I -c 'import json, sys; print(json.load(sys.stdin).get("has_pull_requests"))')
