@@ -42,13 +42,53 @@ local password store, and its state from a store of its own (below).
     garbage collector); and the mirror's daily and the garbage collector's
     weekly schedules. Agent tokens aren't managed here, so their values
     never enter Terraform's state; they are the fluffy repository's
-    Actions secrets.
+    Actions secrets;
+  - the mirror App's installation (`mirror-app.tf`): the repositories the
+    mirror sync's GitHub App is installed on, exactly the forks of
+    `repos.auto.tfvars.json`, once its installation id is in
+    `mirror-app.auto.tfvars.json` (below).
 
 Nothing persists on the agents. swctl fetches unchanged recipes' images
 from the binary cache, the public package `ghcr.io/fluffy-linux/sw`, and
 publishes new ones there with the runner job's own `GITHUB_TOKEN` (the
 fluffy repository has Admin on that package, set by hand in its settings:
 GitHub has no API for it).
+
+## The mirror App
+
+The mirror sync (the fluffy repository's `mirror/`, on the Buildkite
+`mirror` queue) pushes to the forks with a GitHub App's installation
+tokens, one per job, minted on the runner (the fluffy repository's
+`ci/mirror-token`; its NOTES.md, "Mirror sync", has the design).  The App
+is made by hand, once, in this order:
+
+1. Create it in the organization's settings (Developer settings, GitHub
+   Apps, New GitHub App): any name and homepage URL; webhook off;
+   repository permissions Contents: read and write, Workflows: read and
+   write, Metadata: read-only, and nothing else; installable "Only on this
+   account".  Note its App ID, and generate a private key (a `.pem` file).
+2. Install it on the organization, "Only select repositories", choosing
+   any one fork (never fluffy, infra or infra-state).  The installation's
+   settings URL ends in its id.
+3. Here: `terraform/mirror-app.auto.tfvars.json`, holding
+   `{"mirror_app_installation_id": "<id>"}`, committed and merged to main,
+   then `scripts/tf apply`.  The plan adds one resource,
+   `github_app_installation_repositories.mirror`, with every fork; from
+   then on, a fork added to `repos.auto.tfvars.json` joins the
+   installation at the same apply.
+4. The fluffy repository's Actions secrets, typed at the prompt or read
+   from the file, never on a command line: `gh secret set MIRROR_APP_ID
+   --repo fluffy-linux/fluffy`, `gh secret set MIRROR_APP_PRIVATE_KEY
+   --repo fluffy-linux/fluffy < key.pem` and `gh secret set
+   MIRROR_APP_INSTALLATION_ID --repo fluffy-linux/fluffy` (optional: the
+   App's only installation is looked up without it).  Keep the key in
+   the password store (`pass insert -m fluffy/mirror-app-key < key.pem`)
+   and shred the file.
+5. Cancel the `mirror` builds still waiting from before the queue had
+   agents, then merge the fluffy side into 🐶 (only after step 4: without
+   the secrets each agent run fails, and the scaler keeps starting more
+   while jobs wait).  Start a `mirror` build to try it; the scaler starts
+   its agents within 15 minutes.
 
 ## Apply
 
