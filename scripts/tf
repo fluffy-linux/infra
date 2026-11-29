@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Runs terraform in terraform/ with its providers' tokens from the local
+# password store (pass), not from GCP's Secret Manager:
+#
+#   scripts/tf plan
+#   scripts/tf apply
+#
+# The store holds fluffy/github-terraform-token (classic: admin:org and
+# repo, without delete_repo) and fluffy/buildkite-terraform-token.  They
+# reach terraform in its environment, never on a command line.  While the
+# configuration still has GCP resources, the google provider uses the
+# gcloud login's access token, as before.
+set -euo pipefail
+
+cd "$(dirname "$0")/../terraform"
+
+GITHUB_TOKEN=$(pass show fluffy/github-terraform-token)
+BUILDKITE_API_TOKEN=$(pass show fluffy/buildkite-terraform-token)
+export GITHUB_TOKEN BUILDKITE_API_TOKEN
+if command -v gcloud > /dev/null
+then
+    GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token)
+    export GOOGLE_OAUTH_ACCESS_TOKEN
+fi
+
+exec terraform "$@"

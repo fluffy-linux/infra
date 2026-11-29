@@ -71,6 +71,12 @@ gcloud storage buckets update gs://fluffy-linux-tfstate --versioning
 
 ## Apply
 
+Day to day, `scripts/tf plan` and `scripts/tf apply`: the wrapper runs
+terraform with the GitHub and Buildkite tokens from the local password
+store (`pass`: `fluffy/github-terraform-token`,
+`fluffy/buildkite-terraform-token`), and the gcloud login's token for the
+GCP resources while they remain.  The steps below are for a new project.
+
 The instance template needs the image, so a new project goes in three
 steps. First, everything but the template and the scaler:
 

@@ -44,15 +44,15 @@ provider "google" {
 }
 
 # Buildkite, with an API token that can write pipelines and clusters
-# (Secret Manager: buildkite-terraform-token), in the environment:
-#   BUILDKITE_API_TOKEN="$(gcloud secrets versions access latest --secret buildkite-terraform-token)"
+# (pass: fluffy/buildkite-terraform-token), in the environment; scripts/tf
+# sets it.
 provider "buildkite" {
   organization = "fluffy-linux"
 }
 
 # GitHub, with a classic token that has admin:org and repo but not
-# delete_repo (Secret Manager: github-terraform-token), in the environment:
-#   GITHUB_TOKEN="$(gcloud secrets versions access latest --secret github-terraform-token)"
+# delete_repo (pass: fluffy/github-terraform-token), in the environment;
+# scripts/tf sets it.
 provider "github" {
   owner = "fluffy-linux"
 }
