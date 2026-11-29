@@ -20,6 +20,18 @@
 # Nobody bypasses the tag and fluffy/** rules, an admin included; lifting
 # one is a change here, applied.
 
+# "disabled" turns every ruleset here off without deleting it, for a
+# deliberate rewrite of history (the 2026-11-29 signing pass):
+#   scripts/tf apply -var rulesets_enforcement=disabled
+variable "rulesets_enforcement" {
+  type    = string
+  default = "active"
+  validation {
+    condition     = contains(["active", "disabled"], var.rulesets_enforcement)
+    error_message = "active or disabled."
+  }
+}
+
 locals {
   every_repo = merge(
     { for name, _ in var.repos : name => github_repository.fork[name].name },
@@ -32,7 +44,7 @@ resource "github_repository_ruleset" "tags" {
   repository  = each.value
   name        = "tags: never moved or deleted"
   target      = "tag"
-  enforcement = "active"
+  enforcement = var.rulesets_enforcement
 
   conditions {
     ref_name {
@@ -52,7 +64,7 @@ resource "github_repository_ruleset" "fluffy_branches" {
   repository  = github_repository.fork[each.key].name
   name        = "fluffy/**: never deleted or force-pushed"
   target      = "branch"
-  enforcement = "active"
+  enforcement = var.rulesets_enforcement
 
   conditions {
     ref_name {
@@ -75,7 +87,7 @@ resource "github_repository_ruleset" "own_branches" {
   repository  = github_repository.own[each.key].name
   name        = "working branches: never deleted, force-pushed by admins only"
   target      = "branch"
-  enforcement = "active"
+  enforcement = var.rulesets_enforcement
 
   conditions {
     ref_name {
@@ -97,7 +109,7 @@ resource "github_repository_ruleset" "own_branches_history" {
   repository  = github_repository.own[each.key].name
   name        = "working branches: force-pushed by admins only"
   target      = "branch"
-  enforcement = "active"
+  enforcement = var.rulesets_enforcement
 
   conditions {
     ref_name {
