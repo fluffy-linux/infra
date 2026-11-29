@@ -141,6 +141,11 @@ resource "buildkite_pipeline" "mirror" {
   default_branch = "🐶"
   visibility     = "PUBLIC"
   allow_rebuilds = true
+  # A newer build skips older ones still queued (a daily schedule that
+  # waited for an agent, say): one sync covers them all.  Builds already
+  # running are left to finish; the pipeline's lock/unlock gate
+  # (mirror/pipeline.yml in fluffy) keeps two from overlapping.
+  skip_intermediate_builds = true
   steps = chomp(<<-EOT
     steps:
       - label: ":pipeline: mirror"
