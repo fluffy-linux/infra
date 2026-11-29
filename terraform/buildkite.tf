@@ -1,5 +1,4 @@
-# Buildkite: the cluster, its two self-hosted queues and the two
-# pipelines.  Imported 2026-11-24 from what had been set up by hand.  The
+# Buildkite: the cluster, its self-hosted queues and the pipelines.  Imported 2026-11-24 from what had been set up by hand.  The
 # agent token isn't managed here (Terraform would keep its value in state);
 # it stays in Secret Manager, made by hand.  The cluster's hosted queues
 # (linux-*, macos-*, windows-*), which came with the account, are left
@@ -29,6 +28,18 @@ resource "buildkite_cluster_queue" "gha" {
   cluster_id           = buildkite_cluster.default.id
   key                  = "gha"
   description          = "GitHub-hosted runners, one job each"
+  retry_agent_affinity = "prefer-warmest"
+  use_github_app_token = true
+}
+
+# CI's promote step alone (FLUFFY_CI_PROMOTE_QUEUE in the fluffy repo's
+# .buildkite/pipeline.yml): its agents, also on GitHub-hosted runners (the
+# workflow's promote-agent job), hold the world manifests' signing key and
+# take one job each, so the key is never where a build runs.
+resource "buildkite_cluster_queue" "gha_promote" {
+  cluster_id           = buildkite_cluster.default.id
+  key                  = "gha-promote"
+  description          = "GitHub-hosted runners for CI's promote steps, which sign world manifests"
   retry_agent_affinity = "prefer-warmest"
   use_github_app_token = true
 }
@@ -192,6 +203,47 @@ resource "buildkite_pipeline_schedule" "mirror_daily" {
   pipeline_id = buildkite_pipeline.mirror.id
   label       = "Daily"
   cronline    = "@daily"
+  branch      = "🐶"
+  commit      = "HEAD"
+  enabled     = true
+}
+
+# The binary cache's garbage collector (swctl gc; the fluffy repo's
+# .buildkite/gc.yml): only on its schedule, never on a push.  It runs on
+# the gha queue, whose jobs' GITHUB_TOKEN may delete the sw package's
+# versions (the fluffy repository is an admin of the package), and does
+# nothing while the fluffy pipeline has a build running.
+resource "buildkite_pipeline" "gc" {
+  name           = "fluffy-gc"
+  slug           = "fluffy-gc"
+  description    = "Garbage-collect Fluffy's binary cache (ghcr.io/fluffy-linux/sw)"
+  repository     = "https://github.com/fluffy-linux/fluffy.git"
+  cluster_id     = buildkite_cluster.default.id
+  default_branch = "🐶"
+  visibility     = "PUBLIC"
+  allow_rebuilds = true
+  steps = chomp(<<-EOT
+    steps:
+      - label: ":pipeline: gc"
+        command: "buildkite-agent pipeline upload .buildkite/gc.yml"
+        agents:
+          queue: "gha"
+  EOT
+  )
+  provider_settings = {
+    trigger_mode          = "none"
+    build_branches        = false
+    build_pull_requests   = false
+    build_tags            = false
+    publish_commit_status = false
+  }
+}
+
+# Weekly, early on Sunday (UTC), when no one is pushing.
+resource "buildkite_pipeline_schedule" "gc_weekly" {
+  pipeline_id = buildkite_pipeline.gc.id
+  label       = "Weekly"
+  cronline    = "17 9 * * 0"
   branch      = "🐶"
   commit      = "HEAD"
   enabled     = true

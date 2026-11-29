@@ -36,10 +36,11 @@ service accounts, and read their secrets from Secret Manager.
     `scripts/no-pull-requests`, since the provider can't set that yet.
     A new fork: add it to `repos.auto.tfvars.json`, apply, run
     `scripts/no-pull-requests`, then `mkmirror.sh`;
-  - Buildkite (`buildkite.tf`): the cluster, the queues `mufasa` and
-    `mirror`, the pipelines `fluffy` and `mirror`, and the mirror's
-    schedule. The agent token isn't managed here, so its value never
-    enters Terraform's state.
+  - Buildkite (`buildkite.tf`): the cluster; the queues `mufasa`, `gha`,
+    `gha-promote` and `mirror`; the pipelines `fluffy`, `mirror` and
+    `fluffy-gc` (the binary cache's garbage collector); and the mirror's
+    daily and the garbage collector's weekly schedules. The agent token
+    isn't managed here, so its value never enters Terraform's state.
 - `scaler/`: a Cloud Function, called every minute by Cloud Scheduler. It
   reads Buildkite's agent metrics and starts agent VMs until the queue
   `mufasa` has one per busy or waiting job, up to `agent_max_instances`.
