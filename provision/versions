@@ -1,0 +1,6 @@
+# The versions provision.sh installs, sourced by it: ctypes.sh from
+# Fluffy's fork (a commit), and ORAS (a release, checked against its
+# published sha256).
+CTYPES_SH_COMMIT=ca66ae5299e12407a6cae98be4a01b45b648e24d
+ORAS_VERSION=1.3.6
+ORAS_SHA256=66fb0ad7206f3f6fa77ed5b552049d364ccf4b50b1684554f731f76302b52ca0
