@@ -1,15 +1,26 @@
 #!/usr/bin/env bash
-# Runs terraform in terraform/ with its providers' tokens from the local
-# password store (pass), not from GCP's Secret Manager:
+# Runs terraform in terraform/ with its providers' tokens and its state
+# from the local password store (pass), not from GCP:
 #
 #   scripts/tf plan
 #   scripts/tf apply
 #
-# The store holds fluffy/github-terraform-token (classic: admin:org and
-# repo, without delete_repo) and fluffy/buildkite-terraform-token.  They
-# reach terraform in its environment, never on a command line.  While the
-# configuration still has GCP resources, the google provider uses the
-# gcloud login's access token, as before.
+# The tokens come from the password store: fluffy/github-terraform-token
+# (classic: admin:org and repo, without delete_repo) and
+# fluffy/buildkite-terraform-token.  They reach terraform in its
+# environment, never on a command line.  That store never leaves this
+# machine.
+#
+# The state has a store of its own, encrypted with the same GPG key and
+# holding nothing else: FLUFFY_TF_STATE_STORE (default
+# ~/.local/share/fluffy-infra-state), entry terraform-state.  Its git
+# history is the state's history, and only it is pushed to a private
+# repository, as the state's backup.  The state is decrypted into the
+# runtime directory (memory only, this user's), used through the local
+# backend, and stored back when terraform changed it; the plain copy is
+# removed on exit.
+# While the configuration still has GCP resources, the google provider
+# uses the gcloud login's access token.
 set -euo pipefail
 
 cd "$(dirname "$0")/../terraform"
@@ -17,10 +28,29 @@ cd "$(dirname "$0")/../terraform"
 GITHUB_TOKEN=$(pass show fluffy/github-terraform-token)
 BUILDKITE_API_TOKEN=$(pass show fluffy/buildkite-terraform-token)
 export GITHUB_TOKEN BUILDKITE_API_TOKEN
-if command -v gcloud > /dev/null
+if command -v gcloud > /dev/null && grep -qs 'provider "google"' ./*.tf
 then
     GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token)
     export GOOGLE_OAUTH_ACCESS_TOKEN
 fi
 
-exec terraform "$@"
+umask 077
+dir="${XDG_RUNTIME_DIR:?the runtime directory, for the state}/fluffy-tf"
+mkdir -p -m 700 "$dir"
+state="$dir/terraform.tfstate"
+store="${FLUFFY_TF_STATE_STORE:-$HOME/.local/share/fluffy-infra-state}"
+spass() { PASSWORD_STORE_DIR="$store" pass "$@"; }
+spass show terraform-state > "$state"
+before=$(sha256sum < "$state")
+save() {
+    if test -s "$state" && test "$(sha256sum < "$state")" != "$before"
+    then
+        spass insert -m -f terraform-state < "$state" > /dev/null
+        echo "tf: state stored; back it up with: PASSWORD_STORE_DIR=$store pass git push" >&2
+    fi
+    rm -f "${state:?}" "${state:?}.backup"
+}
+trap save EXIT
+
+terraform init -input=false -reconfigure -backend-config="path=$state" > /dev/null
+terraform "$@"

@@ -1,12 +1,11 @@
 terraform {
   required_version = ">= 1.6"
 
-  # State in a GCS bucket made once with gcloud (README.md):
-  #   terraform -chdir=terraform init
-  backend "gcs" {
-    bucket = "fluffy-linux-tfstate"
-    prefix = "ci"
-  }
+  # State in its own encrypted pass store (entry terraform-state),
+  # encrypted with the GPG key; scripts/tf decrypts it into the runtime
+  # directory (memory only) for each run and stores it back.  The path
+  # comes from scripts/tf (-backend-config), never from here.
+  backend "local" {}
 
   required_providers {
     google = {

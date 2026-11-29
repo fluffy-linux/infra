@@ -1,4 +1,4 @@
-# Terraform's local working files and state (the state lives in GCS).
+# Terraform's local working files and state (the state lives in pass).
 **/.terraform/
 *.tfstate
 *.tfstate.*
@@ -10,7 +10,7 @@
 !*.auto.tfvars.json
 crash.log
 __pycache__/
-# Secrets never belong in the repository (they live in Secret Manager).
+# Secrets never belong in the repository (they live in pass).
 *token*.txt
 *.token
 *.secret
