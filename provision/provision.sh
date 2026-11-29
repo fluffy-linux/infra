@@ -7,7 +7,6 @@ export DEBIAN_FRONTEND=noninteractive
 source "$(dirname "$0")/versions"
 
 apt-get update
-apt-get -y upgrade
 
 # Host tools.  LFS's host requirements (bash, binutils, bison, coreutils,
 # diffutils, findutils, gawk, gcc, grep, gzip, m4, make, patch, perl,
