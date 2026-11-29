@@ -9,7 +9,7 @@ after merging.  The commands below run from this repository's root.
 Fluffy's Buildkite agents run on GitHub-hosted runners, started by the
 fluffy repository's workflow (`.github/workflows/buildkite-agent.yml` and
 `ci/` there), which provision each runner from this repository's
-`packer/provision.sh`.  CI ran on GCP spot VMs from 2026-11-23 to
+`provision/provision.sh`.  CI ran on GCP spot VMs from 2026-11-23 to
 2026-11-27, and on Azure before that; both setups are in the history (GCP's
 resources were destroyed on 2026-11-29).  This repository was split out of
 `fluffy/infra/` on 2026-11-24, history included.
@@ -17,11 +17,9 @@ resources were destroyed on 2026-11-29).  This repository was split out of
 No credentials live in this repository.  Terraform's tokens come from your
 local password store, and its state from a store of its own (below).
 
-- `packer/`: `provision.sh` installs the agents' host tools (Fluffy's
-  host-build tools, `/sw/bash`, ctypes.sh, ORAS and the Buildkite agent),
-  at the versions `agent.pkr.hcl` pins; `files/` holds what it installs.
-  The image build in `agent.pkr.hcl` and the GCP-only files are leftovers
-  of the GCP agents.
+- `provision/`: `provision.sh` installs the runners' host tools (Fluffy's
+  host-build tools, `/sw/bash`, ctypes.sh, ORAS and the Buildkite agent
+  package), at the versions in `versions`.
 - `terraform/`:
   - GitHub (`github.tf`): every fork (`repos.auto.tfvars.json`: its git
     upstream or, for imports that aren't git, its source), with its
