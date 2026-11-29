@@ -19,8 +19,6 @@
 # runtime directory (memory only, this user's), used through the local
 # backend, and stored back when terraform changed it; the plain copy is
 # removed on exit.
-# While the configuration still has GCP resources, the google provider
-# uses the gcloud login's access token.
 set -euo pipefail
 
 cd "$(dirname "$0")/../terraform"
@@ -28,11 +26,6 @@ cd "$(dirname "$0")/../terraform"
 GITHUB_TOKEN=$(pass show fluffy/github-terraform-token)
 BUILDKITE_API_TOKEN=$(pass show fluffy/buildkite-terraform-token)
 export GITHUB_TOKEN BUILDKITE_API_TOKEN
-if command -v gcloud > /dev/null && grep -qs 'provider "google"' ./*.tf
-then
-    GOOGLE_OAUTH_ACCESS_TOKEN=$(gcloud auth print-access-token)
-    export GOOGLE_OAUTH_ACCESS_TOKEN
-fi
 
 umask 077
 dir="${XDG_RUNTIME_DIR:?the runtime directory, for the state}/fluffy-tf"

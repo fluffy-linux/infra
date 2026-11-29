@@ -1,146 +1,85 @@
 # Fluffy's CI infrastructure
 
 The infrastructure behind [Fluffy Linux](https://github.com/fluffy-linux/fluffy)'s
-CI: GCP (agents, scaler, secrets, budget), Buildkite (cluster, queues,
-pipelines) and the agent image.  `main` is what is deployed: apply from it,
+CI: GitHub (the organization's repositories, their settings and rulesets),
+Buildkite (cluster, queues, pipelines, schedules) and the host tools CI's
+agents are provisioned with.  `main` is what is deployed: apply from it,
 after merging.  The commands below run from this repository's root.
 
-Fluffy's Buildkite CI agents run on GCP spot VMs, in project
-`fluffy-linux`, regions `us-east4` and `us-east1`; the scaler runs in
-`us-central1`.  This repository was split out of `fluffy/infra/` on
-2026-11-24, history included; CI ran on Azure until 2026-11-23, and that
-setup is in the history too.
+Fluffy's Buildkite agents run on GitHub-hosted runners, started by the
+fluffy repository's workflow (`.github/workflows/buildkite-agent.yml` and
+`ci/` there), which provision each runner from this repository's
+`packer/provision.sh`.  CI ran on GCP spot VMs from 2026-11-23 to
+2026-11-27, and on Azure before that; both setups are in the history (GCP's
+resources were destroyed on 2026-11-29).  This repository was split out of
+`fluffy/infra/` on 2026-11-24, history included.
 
-No credentials live in this repository.  Terraform and Packer use your
-`gcloud` login's access token, passed in the environment.  The VMs use
-service accounts, and read their secrets from Secret Manager.
+No credentials live in this repository.  Terraform's tokens come from your
+local password store, and its state from a store of its own (below).
 
-- `packer/`: the agent image, in family `fluffy-ci-agent`. It is Ubuntu
-  24.04 with Fluffy's host tools, `/sw/bash`, ctypes.sh and the Buildkite
-  agent. At boot the agent reads its token from Secret Manager. After 10
-  idle minutes it exits, and the VM deletes itself.
+- `packer/`: `provision.sh` installs the agents' host tools (Fluffy's
+  host-build tools, `/sw/bash`, ctypes.sh, ORAS and the Buildkite agent),
+  at the versions `agent.pkr.hcl` pins; `files/` holds what it installs.
+  The image build in `agent.pkr.hcl` and the GCP-only files are leftovers
+  of the GCP agents.
 - `terraform/`:
-  - the project's APIs;
-  - the secrets (values are added separately, below);
-  - a network with no firewall rules, so nothing reaches the agents;
-  - the agents' service account: it can read two secrets
-    (`buildkite-agent-token`, `ghcr-token`) and delete agent VMs, nothing
-    else, because builds run upstream code;
-  - a subnet and a spot instance template per agent region;
-  - the scaler;
   - GitHub (`github.tf`): every fork (`repos.auto.tfvars.json`: its git
     upstream or, for imports that aren't git, its source), with its
     description, settings and `upstream` property; the organization's own
-    repositories, fluffy and this one; and Actions, off for the whole
-    organization. Pull requests are off everywhere too, by
+    repositories, fluffy and this one, and `infra-state` (private: the
+    encrypted state, below); and Actions, on only in fluffy, for its own
+    workflows. Pull requests are off everywhere too, by
     `scripts/no-pull-requests`, since the provider can't set that yet.
     A new fork: add it to `repos.auto.tfvars.json`, apply, run
     `scripts/no-pull-requests`, then `mkmirror.sh`;
-  - Buildkite (`buildkite.tf`): the cluster; the queues `mufasa`, `gha`,
-    `gha-promote` and `mirror`; the pipelines `fluffy`, `mirror` and
-    `fluffy-gc` (the binary cache's garbage collector); and the mirror's
-    daily and the garbage collector's weekly schedules. The agent token
-    isn't managed here, so its value never enters Terraform's state.
-- `scaler/`: a Cloud Function, called every minute by Cloud Scheduler. It
-  reads Buildkite's agent metrics and starts agent VMs until the queue
-  `mufasa` has one per busy or waiting job, up to `agent_max_instances`.
-  That is 2 `c4d-standard-16-lssd`: the project has 32 vCPUs and C4D 24
-  per region, so in practice one per region. A world is mostly one long
-  chain of steps, so fast agents matter more than many. It tries zones in
-  turn, and waits for each create to finish, because quota and spot
-  capacity failures show up in the operation. It never deletes VMs: agents
-  leave on their own. Spot VMs are also deleted when preempted, and every
-  VM at `agent_max_run_hours`.
+  - rulesets (`rulesets.tf`), the same on every repository: tags are never
+    moved or deleted, `fluffy/**` branches never deleted or force-pushed,
+    fluffy's and this repository's working branches never deleted and
+    force-pushed only by organization admins.  For a deliberate rewrite of
+    history: `scripts/tf apply -var rulesets_enforcement=disabled`, then
+    apply again without it;
+  - Buildkite (`buildkite.tf`): the cluster; the queues `mufasa` (the
+    cluster's default, empty), `gha`, `gha-promote` and `mirror`; the
+    pipelines `fluffy`, `mirror` and `fluffy-gc` (the binary cache's
+    garbage collector); and the mirror's daily and the garbage collector's
+    weekly schedules. Agent tokens aren't managed here, so their values
+    never enter Terraform's state; they are the fluffy repository's
+    Actions secrets.
 
 Nothing persists on the agents. swctl fetches unchanged recipes' images
 from the binary cache, the public package `ghcr.io/fluffy-linux/sw`, and
-publishes new ones there (with `ghcr-token`, a classic token with
-`write:packages`).
-
-## Once
-
-Log in with gcloud as the CI account, then create the bucket that holds
-Terraform's state:
-
-```
-gcloud auth login
-gcloud config set project fluffy-linux
-gcloud storage buckets create gs://fluffy-linux-tfstate --location us-east4 \
-    --uniform-bucket-level-access --public-access-prevention
-gcloud storage buckets update gs://fluffy-linux-tfstate --versioning
-```
+publishes new ones there with the runner job's own `GITHUB_TOKEN` (the
+fluffy repository has Admin on that package, set by hand in its settings:
+GitHub has no API for it).
 
 ## Apply
 
-Day to day, `scripts/tf plan` and `scripts/tf apply`: the wrapper runs
-terraform with the GitHub and Buildkite tokens from the local password
-store (`pass`: `fluffy/github-terraform-token`,
-`fluffy/buildkite-terraform-token`), and the gcloud login's token for the
-GCP resources while they remain.  The steps below are for a new project.
+`scripts/tf plan` and `scripts/tf apply` (any terraform arguments). The
+wrapper runs terraform in `terraform/` with:
 
-The instance template needs the image, so a new project goes in three
-steps. First, everything but the template and the scaler:
+- the GitHub and Buildkite tokens from the local password store (`pass`):
+  `fluffy/github-terraform-token`, a classic token with `admin:org` and
+  `repo` but not `delete_repo` (so GitHub refuses to delete a repository),
+  and `fluffy/buildkite-terraform-token`, with GraphQL access and
+  `read_organizations`, `read_pipelines`, `write_pipelines`,
+  `read_clusters`, `write_clusters`, `read_teams`.  That store never
+  leaves the machine;
+- the state from a pass store of its own, `~/.local/share/fluffy-infra-state`
+  (override with `FLUFFY_TF_STATE_STORE`), entry `terraform-state`,
+  GPG-encrypted.  The wrapper decrypts it into the runtime directory
+  (memory only) for the run, stores it back when terraform changed it and
+  removes the plain copy.  That store, and only it, has a git remote, the
+  private repository `fluffy-linux/infra-state`; after an apply that
+  changed the state, back it up:
 
-```
-export GOOGLE_OAUTH_ACCESS_TOKEN="$(gcloud auth print-access-token)"
-export BUILDKITE_API_TOKEN="$(gcloud secrets versions access latest --secret buildkite-terraform-token)"
-terraform -chdir=terraform init
-terraform -chdir=terraform apply \
-    -target=google_project_service.services \
-    -target=google_secret_manager_secret.secrets \
-    -target=google_secret_manager_secret_iam_member.agent \
-    -target=google_service_account.agent \
-    -target=google_compute_subnetwork.agents
-```
+  ```
+  PASSWORD_STORE_DIR=~/.local/share/fluffy-infra-state pass git push
+  ```
 
-Then add each secret's value. Pipe it in, so it never appears on a command
-line or in Terraform's state:
+Another operator: their own tokens under the same names in their own
+password store, a clone of `infra-state` as their state store, and their
+GPG key added as a recipient (`PASSWORD_STORE_DIR=… pass init <id> <id>…`
+re-encrypts the state for every listed key).  Never a shared key.
 
-```
-<command printing the token> | gcloud secrets versions add buildkite-agent-token --data-file=-
-```
-
-The secrets are:
-- `buildkite-agent-token`: the agent token for the cluster.
-- `buildkite-api-token`: a read-only REST API token.
-- `buildkite-terraform-token`: Terraform's API token for `buildkite.tf`,
-  with GraphQL access and `read_organizations`, `read_pipelines`,
-  `write_pipelines`, `read_clusters`, `write_clusters`, `read_teams`.
-- `ghcr-token`: a classic token with `write:packages`.
-- `github-mirror-token`: a classic token with `public_repo` and `workflow`.
-
-Then the image, then everything else:
-
-```
-packer init packer
-PKR_VAR_access_token="$(gcloud auth print-access-token)" packer build packer
-terraform -chdir=terraform apply
-```
-
-A new image needs no apply: each VM boots the family's newest image when
-it is created. A reused agent keeps the image it booted with, though, so
-after an image change delete any live agents before pushing:
-
-```
-gcloud compute instances list --filter=labels.fluffy-ci=agent
-gcloud compute instances delete <name> --zone <zone>
-```
-
-## Debugging
-
-The scaler's log:
-
-```
-gcloud functions logs read fluffy-ci-scaler --region us-east4
-```
-
-An agent's serial console shows its boot and cloud-init:
-
-```
-gcloud compute instances get-serial-port-output <name> --zone <zone>
-```
-
-To keep a VM after its agent exits, set `FLUFFY_CI_SELF_DELETE=0` in its
-`/etc/fluffy-ci/agent.env`. Nothing can SSH in, by design. To look inside
-a VM, add a firewall rule and a key for that one VM, and remove both
-afterwards.
+`scripts/tf plan -refresh=false` takes seconds; a full plan reads every
+GitHub resource back first (about 600), which takes minutes.

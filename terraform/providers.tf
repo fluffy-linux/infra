@@ -8,18 +8,6 @@ terraform {
   backend "local" {}
 
   required_providers {
-    google = {
-      source  = "hashicorp/google"
-      version = "~> 7.0"
-    }
-    archive = {
-      source  = "hashicorp/archive"
-      version = "~> 2.4"
-    }
-    random = {
-      source  = "hashicorp/random"
-      version = "~> 3.6"
-    }
     buildkite = {
       source  = "buildkite/buildkite"
       version = "~> 1.0"
@@ -29,17 +17,6 @@ terraform {
       version = "~> 6.0"
     }
   }
-}
-
-# Authenticates with the gcloud login's token, in the environment:
-#   GOOGLE_OAUTH_ACCESS_TOKEN="$(gcloud auth print-access-token)"
-provider "google" {
-  project = var.project
-  region  = var.region
-  # APIs such as Billing Budgets need a project to bill their quota to
-  # when Terraform runs as a user: this one.
-  user_project_override = true
-  billing_project       = var.project
 }
 
 # Buildkite, with an API token that can write pipelines and clusters

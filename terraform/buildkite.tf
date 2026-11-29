@@ -1,6 +1,6 @@
 # Buildkite: the cluster, its self-hosted queues and the pipelines.  Imported 2026-11-24 from what had been set up by hand.  The
 # agent token isn't managed here (Terraform would keep its value in state);
-# it stays in Secret Manager, made by hand.  The cluster's hosted queues
+# it is the fluffy repo's Actions secret, made by hand.  The cluster's hosted queues
 # (linux-*, macos-*, windows-*), which came with the account, are left
 # alone.
 
@@ -10,11 +10,12 @@ resource "buildkite_cluster" "default" {
   hosted_git_mirror_enabled      = false
 }
 
-# The default queue: CI's steps name none, so they run here, on the GCP
-# agents the scaler starts (agents.tf, scaler.tf).
+# The cluster's default queue, where steps that name no queue go.  Its GCP
+# agents are gone (CI's steps all name gha now); the queue stays, empty,
+# because it is the cluster's default.
 resource "buildkite_cluster_queue" "mufasa" {
   cluster_id           = buildkite_cluster.default.id
-  key                  = var.buildkite_queue
+  key                  = "mufasa"
   description          = ""
   retry_agent_affinity = "prefer-warmest"
   use_github_app_token = true
@@ -44,7 +45,8 @@ resource "buildkite_cluster_queue" "gha_promote" {
   use_github_app_token = true
 }
 
-# The mirror agent's queue (mirror/; its GCP agent is still to come).
+# The mirror sync's queue (mirror/): its agents will be GitHub-hosted
+# runners, like promote's, holding the mirror App's key.
 resource "buildkite_cluster_queue" "mirror" {
   cluster_id           = buildkite_cluster.default.id
   key                  = "mirror"
