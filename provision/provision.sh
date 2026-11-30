@@ -18,12 +18,14 @@ apt-get update
 # Fluffy's own gettext is built), gperf (they generate gnulib's iconv_open
 # tables, which release tarballs ship ready-made), help2man (bison-pass1,
 # from git, writes its man page with it), curl, squashfs-tools
-# (host-build packages are packaged with the host's mksquashfs), and
-# ctypes.sh's build dependencies.
+# (host-build packages are packaged with the host's mksquashfs),
+# signify-openbsd (swctl checks the world manifests' signatures it seeds a
+# native world from on every agent, not only promote's), and ctypes.sh's
+# build dependencies.
 apt-get -y install --no-install-recommends \
     autoconf automake autopoint bison build-essential bzip2 ca-certificates curl \
     flex gawk gettext git gnupg gperf gzip help2man libdw-dev libelf-dev libffi-dev libltdl-dev libtool m4 patch \
-    perl pkg-config python3 squashfs-tools texinfo xz-utils zlib1g-dev
+    perl pkg-config python3 signify-openbsd squashfs-tools texinfo xz-utils zlib1g-dev
 
 # QEMU, for steps that boot a Fluffy disk image (the kvm queue's agents,
 # which have /dev/kvm).  BIOS boot (QEMU's SeaBIOS), so no UEFI firmware.
