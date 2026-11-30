@@ -221,8 +221,8 @@ resource "buildkite_pipeline_schedule" "mirror_daily" {
 # versions (the fluffy repository is an admin of the package), and does
 # nothing while the fluffy pipeline has a build running.
 resource "buildkite_pipeline" "gc" {
-  name           = "fluffy-gc"
-  slug           = "fluffy-gc"
+  name           = "gc"
+  slug           = "gc"
   description    = "Garbage-collect Fluffy's binary cache (ghcr.io/fluffy-linux/sw)"
   repository     = "https://github.com/fluffy-linux/fluffy.git"
   cluster_id     = buildkite_cluster.default.id
