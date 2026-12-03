@@ -5,13 +5,14 @@
 # the Terraform provider can't set it yet, so this does, after an apply.
 # Only repositories that have pull requests on are changed.
 #
-#   GITHUB_TOKEN="$(pass show fluffy/github-terraform-token)" scripts/no-pull-requests
+#   scripts/no-pull-requests
 #
+# As the fluffy-infra GitHub App (scripts/github-app-token).
 # The token reaches curl as a config on stdin, never on the command line.
 set -euo pipefail
 
-: "${GITHUB_TOKEN:?the Terraform GitHub token, from pass}"
 cd "$(dirname "$0")/.."
+GITHUB_TOKEN=$(scripts/github-app-token)
 
 api() {
     printf 'header = "Authorization: Bearer %s"\nheader = "Accept: application/vnd.github+json"\n' "$GITHUB_TOKEN" |

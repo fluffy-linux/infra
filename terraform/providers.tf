@@ -26,9 +26,24 @@ provider "buildkite" {
   organization = "fluffy-linux"
 }
 
-# GitHub, with a classic token that has admin:org and repo but not
-# delete_repo (pass: fluffy/github-terraform-token), in the environment;
-# scripts/tf sets it.
+# GitHub, as the fluffy-infra GitHub App: an installation token in the
+# environment, which scripts/tf mints (scripts/github-app-token).
 provider "github" {
   owner = "fluffy-linux"
+}
+
+# GitHub as a user, for the one thing no App may do: change which
+# repositories another App's installation has (mirror-app.tf).  A classic
+# token (pass: fluffy/github-terraform-token), which scripts/tf passes as
+# TF_VAR_github_user_token.
+variable "github_user_token" {
+  description = "A GitHub user's token, for the mirror App's installation alone."
+  type        = string
+  sensitive   = true
+}
+
+provider "github" {
+  alias = "user"
+  owner = "fluffy-linux"
+  token = var.github_user_token
 }

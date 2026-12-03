@@ -4,10 +4,10 @@
 # release tarball) stays mkmirror.sh's.  A new fork: add it to
 # repos.auto.tfvars.json and apply, then run mkmirror.sh.
 #
-# Three guards against losing a repository: prevent_destroy (a plan that
-# would destroy one fails), archive_on_destroy (a destroy would archive,
-# not delete), and Terraform's token (github-terraform-token: admin:org and
-# repo, deliberately without delete_repo, so GitHub refuses a delete).  To
+# Two guards against losing a repository: prevent_destroy (a plan that
+# would destroy one fails) and archive_on_destroy (a destroy would archive,
+# not delete).  Terraform's GitHub App (fluffy-infra) could delete one:
+# GitHub has no App permission that administers without deleting.  To
 # stop managing a repository without touching it, use a removed block with
 # destroy = false.
 

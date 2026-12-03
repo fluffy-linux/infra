@@ -14,8 +14,9 @@
 # its id put in mirror-app.auto.tfvars.json, and this sets the rest.
 # Until then, nothing here exists.
 #
-# The provider needs a user's token for this (the classic
-# github-terraform-token is one), not an App's.
+# GitHub lets no App change another App's installation (as fluffy-infra,
+# 403 "Resource not accessible by integration"), so this one resource is
+# managed with a user's token: the github.user provider.
 
 variable "mirror_app_installation_id" {
   description = "The mirror App's installation on fluffy-linux (the number in its settings URL); null until the App exists."
@@ -28,6 +29,7 @@ variable "mirror_app_installation_id" {
 }
 
 resource "github_app_installation_repositories" "mirror" {
+  provider              = github.user
   count                 = var.mirror_app_installation_id == null ? 0 : 1
   installation_id       = var.mirror_app_installation_id
   selected_repositories = [for name, _ in var.repos : github_repository.fork[name].name]

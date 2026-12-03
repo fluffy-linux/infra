@@ -95,10 +95,17 @@ is made by hand, once, in this order:
 `scripts/tf plan` and `scripts/tf apply` (any terraform arguments). The
 wrapper runs terraform in `terraform/` with:
 
-- the GitHub and Buildkite tokens from the local password store (`pass`):
-  `fluffy/github-terraform-token`, a classic token with `admin:org` and
-  `repo` but not `delete_repo` (so GitHub refuses to delete a repository),
-  and `fluffy/buildkite-terraform-token`, with GraphQL access and
+- GitHub as the fluffy-infra GitHub App: an hour's installation token
+  that `scripts/github-app-token` mints from the App's key in the local
+  password store (`pass`, `fluffy/infra-app-key`).  The App (made by hand,
+  installable only on this account, installed on all repositories, no
+  webhook) has repository Administration and Custom properties read and
+  write, Metadata read, and organization Administration read and write.
+  The mirror App's installation alone uses a user's token,
+  `fluffy/github-terraform-token` (classic, `admin:org` and `repo`): GitHub
+  lets no App change another App's installation;
+- the Buildkite token from the same store,
+  `fluffy/buildkite-terraform-token`, with GraphQL access and
   `read_organizations`, `read_pipelines`, `write_pipelines`,
   `read_clusters`, `write_clusters`, `read_teams`.  That store never
   leaves the machine;

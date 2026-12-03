@@ -5,11 +5,13 @@
 #   scripts/tf plan
 #   scripts/tf apply
 #
-# The tokens come from the password store: fluffy/github-terraform-token
-# (classic: admin:org and repo, without delete_repo) and
-# fluffy/buildkite-terraform-token.  They reach terraform in its
-# environment, never on a command line.  That store never leaves this
-# machine.
+# GitHub's token is an installation token of the fluffy-infra GitHub App,
+# minted from its key in the password store (scripts/github-app-token),
+# and, for the mirror App's installation alone, a user's classic token
+# (fluffy/github-terraform-token: no App may change another's installation);
+# Buildkite's comes from the store (fluffy/buildkite-terraform-token).
+# They reach terraform in its environment, never on a command line.  That
+# store never leaves this machine.
 #
 # The state has a store of its own, encrypted with the same GPG key and
 # holding nothing else: FLUFFY_TF_STATE_STORE (default
@@ -23,9 +25,10 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../terraform"
 
-GITHUB_TOKEN=$(pass show fluffy/github-terraform-token)
+GITHUB_TOKEN=$(../scripts/github-app-token)
+TF_VAR_github_user_token=$(pass show fluffy/github-terraform-token)
 BUILDKITE_API_TOKEN=$(pass show fluffy/buildkite-terraform-token)
-export GITHUB_TOKEN BUILDKITE_API_TOKEN
+export GITHUB_TOKEN TF_VAR_github_user_token BUILDKITE_API_TOKEN
 
 umask 077
 dir="${XDG_RUNTIME_DIR:?the runtime directory, for the state}/fluffy-tf"
