@@ -118,11 +118,14 @@ resource "github_repository_ruleset" "own_branches_history" {
     }
   }
 
-  # An organization admin may still rewrite them (fluffy's history was
+  # A repository admin may still rewrite them (fluffy's history was
   # rewritten on 2026-11-25 and 2026-11-28 to remove personal details).
+  # The repository role, not OrganizationAdmin: GitHub shows an App (this
+  # configuration's) an OrganizationAdmin bypass's id as null, so a plan
+  # would always want to set it again.  Role 5 is admin.
   bypass_actors {
-    actor_id    = 1
-    actor_type  = "OrganizationAdmin"
+    actor_id    = 5
+    actor_type  = "RepositoryRole"
     bypass_mode = "always"
   }
 
