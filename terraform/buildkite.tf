@@ -55,7 +55,7 @@ resource "buildkite_cluster_queue" "mirror" {
   use_github_app_token = false
 }
 
-# CI: every push to 🐶 (and pull requests) runs the plan step, which
+# CI: every push to main (and pull requests) runs the plan step, which
 # uploads the world's steps (.buildkite/pipeline.yml).
 resource "buildkite_pipeline" "fluffy" {
   name                 = "fluffy"
@@ -63,8 +63,8 @@ resource "buildkite_pipeline" "fluffy" {
   description          = "Fluffy Linux"
   repository           = "https://github.com/fluffy-linux/fluffy.git"
   cluster_id           = buildkite_cluster.default.id
-  default_branch       = "🐶"
-  branch_configuration = "🐶"
+  default_branch       = "main"
+  branch_configuration = "main"
   visibility           = "PUBLIC"
   allow_rebuilds       = true
   # The upload runs where the pipeline's steps do (.buildkite/pipeline.yml's
@@ -138,7 +138,7 @@ resource "buildkite_pipeline" "mirror" {
   description    = "Mirror Fluffy Linux dependencies"
   repository     = "https://github.com/fluffy-linux/fluffy.git"
   cluster_id     = buildkite_cluster.default.id
-  default_branch = "🐶"
+  default_branch = "main"
   visibility     = "PUBLIC"
   allow_rebuilds = true
   # A newer build skips older ones still queued (a daily schedule that
@@ -210,7 +210,7 @@ resource "buildkite_pipeline_schedule" "mirror_daily" {
   pipeline_id = buildkite_pipeline.mirror.id
   label       = "Daily"
   cronline    = "@daily"
-  branch      = "🐶"
+  branch      = "main"
   commit      = "HEAD"
   enabled     = true
 }
@@ -226,7 +226,7 @@ resource "buildkite_pipeline" "gc" {
   description    = "Garbage-collect Fluffy's binary cache (ghcr.io/fluffy-linux/sw)"
   repository     = "https://github.com/fluffy-linux/fluffy.git"
   cluster_id     = buildkite_cluster.default.id
-  default_branch = "🐶"
+  default_branch = "main"
   visibility     = "PUBLIC"
   allow_rebuilds = true
   steps = chomp(<<-EOT
@@ -251,7 +251,7 @@ resource "buildkite_pipeline_schedule" "gc_weekly" {
   pipeline_id = buildkite_pipeline.gc.id
   label       = "Weekly"
   cronline    = "17 9 * * 0"
-  branch      = "🐶"
+  branch      = "main"
   commit      = "HEAD"
   enabled     = true
 }

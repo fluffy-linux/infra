@@ -81,7 +81,7 @@ resource "github_repository_ruleset" "fluffy_branches" {
 
 resource "github_repository_ruleset" "own_branches" {
   for_each = {
-    fluffy = ["refs/heads/🐶", "refs/heads/master"]
+    fluffy = ["refs/heads/main", "refs/heads/master"]
     infra  = ["refs/heads/main"]
   }
   repository  = github_repository.own[each.key].name
@@ -103,7 +103,7 @@ resource "github_repository_ruleset" "own_branches" {
 
 resource "github_repository_ruleset" "own_branches_history" {
   for_each = {
-    fluffy = ["refs/heads/🐶", "refs/heads/master"]
+    fluffy = ["refs/heads/main", "refs/heads/master"]
     infra  = ["refs/heads/main"]
   }
   repository  = github_repository.own[each.key].name
