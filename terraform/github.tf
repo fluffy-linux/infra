@@ -1,8 +1,8 @@
 # The fluffy-linux forks: which exist, their description and their
 # upstream property, from var.repos (repos.auto.tfvars.json).  The git side
 # (the mirror, branches, tags, the default branch fluffy/<tag>, the
-# release tarball) stays mkmirror.sh's.  A new fork: add it to
-# repos.auto.tfvars.json and apply, then run mkmirror.sh.
+# release tarball) stays scripts/mkmirror.sh's.  A new fork: add it to
+# repos.auto.tfvars.json and apply, then run scripts/mkmirror.sh.
 #
 # Two guards against losing a repository: prevent_destroy (a plan that
 # would destroy one fails) and archive_on_destroy (a destroy would archive,

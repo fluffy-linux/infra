@@ -29,7 +29,7 @@ local password store, and its state from a store of its own (below).
     workflows. Pull requests are off everywhere too, by
     `scripts/no-pull-requests`, since the provider can't set that yet.
     A new fork: add it to `repos.auto.tfvars.json`, apply, run
-    `scripts/no-pull-requests`, then `mkmirror.sh`;
+    `scripts/no-pull-requests`, then `scripts/mkmirror.sh`;
   - rulesets (`rulesets.tf`), the same on every repository: tags are never
     moved or deleted, `fluffy/**` branches never deleted or force-pushed,
     fluffy's and this repository's working branches never deleted and
