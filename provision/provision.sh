@@ -31,12 +31,6 @@ apt-get -y install --no-install-recommends \
 # which have /dev/kvm).  BIOS boot (QEMU's SeaBIOS), so no UEFI firmware.
 apt-get -y install --no-install-recommends qemu-system-x86
 
-# swctl runs with /sw/bash/bin/bash, and Fluffy has no /bin/sh: on the host
-# both are the host's bash.
-install -d -m 755 /sw/bash/bin
-ln -sfn /usr/bin/bash /sw/bash/bin/bash
-ln -sfn bash /sw/bash/bin/sh
-
 # ctypes.sh, which swctl loads (enable -f ctypes.so), from Fluffy's fork.
 git init -q /tmp/ctypes.sh
 git -C /tmp/ctypes.sh fetch -q --depth 1 \
