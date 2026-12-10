@@ -43,11 +43,13 @@ ldconfig
 rm -rf /tmp/ctypes.sh
 
 # ORAS, which swctl publishes the binary cache's images with (pinned
-# release, checked against its published checksum; mirrored as
-# fluffy-linux/oras).
+# release, the machine's architecture's build, checked against its
+# published checksum; mirrored as fluffy-linux/oras).
+arch="$(dpkg --print-architecture)"
+oras_sha256="ORAS_SHA256_$arch"
 curl -fsSL -o /tmp/oras.tar.gz \
-    "https://github.com/oras-project/oras/releases/download/v$ORAS_VERSION/oras_${ORAS_VERSION}_linux_amd64.tar.gz"
-echo "$ORAS_SHA256  /tmp/oras.tar.gz" | sha256sum -c -
+    "https://github.com/oras-project/oras/releases/download/v$ORAS_VERSION/oras_${ORAS_VERSION}_linux_$arch.tar.gz"
+echo "${!oras_sha256:?no ORAS sha256 for $arch}  /tmp/oras.tar.gz" | sha256sum -c -
 tar -xzf /tmp/oras.tar.gz -C /usr/local/bin oras
 rm -f /tmp/oras.tar.gz
 oras version
