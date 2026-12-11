@@ -27,9 +27,23 @@ apt-get -y install --no-install-recommends \
     flex gawk gettext git gnupg gperf gzip help2man libdw-dev libelf-dev libffi-dev libltdl-dev libtool m4 patch \
     perl pkg-config python3 signify-openbsd squashfs-tools texinfo xz-utils zlib1g-dev
 
-# QEMU, for steps that boot a Fluffy disk image (the kvm queue's agents,
-# which have /dev/kvm).  BIOS boot (QEMU's SeaBIOS), so no UEFI firmware.
-apt-get -y install --no-install-recommends qemu-system-x86
+# QEMU, for the steps that boot a Fluffy disk image (the fluffy
+# repository's boot-test.sh), and what makes the disk: sgdisk (gdisk) and
+# mkfs.btrfs (btrfs-progs).  x86_64 boots by BIOS (QEMU's SeaBIOS);
+# aarch64 by UEFI, with EDK II's firmware for QEMU's virt machine
+# (qemu-efi-aarch64) and an EFI system partition (dosfstools' mkfs.vfat).
+case "$(uname -m)" in
+x86_64)
+    apt-get -y install --no-install-recommends qemu-system-x86 gdisk btrfs-progs
+    ;;
+aarch64)
+    apt-get -y install --no-install-recommends qemu-system-arm qemu-efi-aarch64 gdisk btrfs-progs dosfstools
+    ;;
+*)
+    echo "provision: no QEMU for $(uname -m)" >&2
+    exit 1
+    ;;
+esac
 
 # ctypes.sh, which swctl loads (enable -f ctypes.so), from Fluffy's fork.
 git init -q /tmp/ctypes.sh
