@@ -153,6 +153,82 @@ resource "buildkite_pipeline" "fluffy" {
   }
 }
 
+# A phase of an architecture's build of a commit, a build of its own
+# (cross, native or converge: the fluffy repo's .buildkite/half.yml), so
+# that each has Buildkite's 4,000 jobs a build to itself.  Only triggers
+# start it: the fluffy pipeline's build of the commit (its cross and native
+# builds), and a native build's last gate (its converge build); a push
+# never does, and the fluffy build alone reports the commit's status.
+resource "buildkite_pipeline" "half" {
+  name                 = "fluffy-half"
+  slug                 = "fluffy-half"
+  description          = "Fluffy Linux: a phase of an architecture's build (cross, native, converge), triggered by fluffy"
+  repository           = "https://github.com/fluffy-linux/fluffy.git"
+  cluster_id           = buildkite_cluster.default.id
+  default_branch       = "main"
+  branch_configuration = "main arm64-attempt-0"
+  visibility           = "PUBLIC"
+  allow_rebuilds       = true
+  steps = chomp(<<-EOT
+    steps:
+      - label: ":pipeline:"
+        command: "buildkite-agent pipeline upload .buildkite/half.yml"
+        agents:
+          queue: "gha"
+  EOT
+  )
+  provider_settings = {
+    build_branches                                      = false
+    build_check_run_completed                           = false
+    build_create_event                                  = false
+    build_deployment_status_created                     = false
+    build_issue_comment_created                         = false
+    build_issues                                        = false
+    build_merge_group_checks_requested                  = false
+    build_pull_request_base_branch_changed              = false
+    build_pull_request_converted_to_draft               = false
+    build_pull_request_dequeued                         = false
+    build_pull_request_edited                           = false
+    build_pull_request_forks                            = false
+    build_pull_request_labels_changed                   = false
+    build_pull_request_merge_commits                    = false
+    build_pull_request_ready_for_review                 = false
+    build_pull_request_reopened                         = false
+    build_pull_request_review_comment_created           = false
+    build_pull_request_review_dismissed                 = false
+    build_pull_request_review_requested                 = false
+    build_pull_request_review_submitted                 = false
+    build_pull_request_stacks                           = false
+    build_pull_requests                                 = false
+    build_release_created                               = false
+    build_release_published                             = false
+    build_release_released                              = false
+    build_tags                                          = false
+    cancel_deleted_branch_builds                        = false
+    cancel_when_merge_group_destroyed                   = false
+    filter_enabled                                      = false
+    github_workflow_access_tokens_enabled               = false
+    ignore_default_branch_pull_requests                 = false
+    issue_comment_command_word                          = "/bk"
+    issue_comment_match_mode                            = "exact"
+    prefix_pull_request_fork_branch_names               = true
+    prevent_custom_statuses_from_using_buildkite_prefix = true
+    publish_blocked_as_pending                          = false
+    publish_commit_status                               = false
+    publish_commit_status_per_step                      = false
+    pull_request_branch_filter_enabled                  = false
+    review_comment_command_word                         = "/bk"
+    review_comment_match_mode                           = "exact"
+    separate_pull_request_statuses                      = false
+    skip_builds_for_closed_pull_requests                = true
+    skip_builds_for_existing_commits                    = false
+    skip_pull_request_builds_for_existing_commits       = true
+    trigger_mode                                        = "none"
+    use_merge_group_base_commit_for_git_diff_base       = false
+    use_step_key_as_commit_status                       = false
+  }
+}
+
 # The nightly fork sync (mirror/pipeline.yml): only on its schedule, never
 # on a push.
 resource "buildkite_pipeline" "mirror" {
