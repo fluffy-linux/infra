@@ -153,14 +153,14 @@ resource "buildkite_pipeline" "fluffy" {
 }
 
 # A phase of an architecture's build of a commit, a build of its own
-# (cross, native or converge: the fluffy repo's .buildkite/half.yml), so
+# (cross, native or converge: the fluffy repo's .buildkite/phase.yml), so
 # that each has Buildkite's 4,000 jobs a build to itself.  Only triggers
 # start it: the fluffy pipeline's build of the commit (its cross and native
 # builds), and a native build's last gate (its converge build); a push
 # never does, and the fluffy build alone reports the commit's status.
-resource "buildkite_pipeline" "half" {
-  name                 = "fluffy-half"
-  slug                 = "fluffy-half"
+resource "buildkite_pipeline" "phase" {
+  name                 = "fluffy-phase"
+  slug                 = "fluffy-phase"
   description          = "Fluffy Linux: a phase of an architecture's build (cross, native, converge), triggered by fluffy"
   repository           = "https://github.com/fluffy-linux/fluffy.git"
   cluster_id           = buildkite_cluster.default.id
@@ -171,7 +171,7 @@ resource "buildkite_pipeline" "half" {
   steps = chomp(<<-EOT
     steps:
       - label: ":pipeline:"
-        command: "buildkite-agent pipeline upload .buildkite/half.yml"
+        command: "buildkite-agent pipeline upload .buildkite/phase.yml"
         agents:
           queue: "gha"
   EOT
@@ -352,4 +352,10 @@ resource "buildkite_pipeline_schedule" "gc_weekly" {
   branch      = "main"
   commit      = "HEAD"
   enabled     = true
+}
+
+# fluffy-half, renamed fluffy-phase: the same pipeline.
+moved {
+  from = buildkite_pipeline.half
+  to   = buildkite_pipeline.phase
 }
