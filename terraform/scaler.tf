@@ -41,11 +41,12 @@ variable "scaler_secrets_version" {
   default = "1"
 }
 
-# true until the old scaler is retired (the fluffy repo's workflow): the
-# round says what it would start, and starts nothing.
+# true: a round says what it would start, and starts nothing (a dry run,
+# while the fluffy repo's old GitHub scaler still ran; false since hosted
+# signing retired it, 2026-12-13).
 variable "scaler_dry_run" {
   type    = bool
-  default = true
+  default = false
 }
 
 locals {
