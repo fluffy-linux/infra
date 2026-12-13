@@ -94,6 +94,7 @@ resource "buildkite_pipeline" "fluffy" {
   # agent for a two-second job.
   steps = chomp(<<-EOT
     steps:
+      ${indent(2, chomp(local.scaler_trigger))}
       - label: ":pipeline:"
         command: "buildkite-agent pipeline upload"
         agents:
@@ -170,6 +171,7 @@ resource "buildkite_pipeline" "phase" {
   allow_rebuilds       = true
   steps = chomp(<<-EOT
     steps:
+      ${indent(2, chomp(local.scaler_trigger))}
       - label: ":pipeline:"
         command: "buildkite-agent pipeline upload .buildkite/phase.yml"
         agents:
@@ -246,6 +248,7 @@ resource "buildkite_pipeline" "mirror" {
   skip_intermediate_builds = true
   steps = chomp(<<-EOT
     steps:
+      ${indent(2, chomp(local.scaler_trigger))}
       - label: ":pipeline: mirror"
         command: "buildkite-agent pipeline upload mirror/pipeline.yml"
         agents:
@@ -329,6 +332,7 @@ resource "buildkite_pipeline" "gc" {
   allow_rebuilds = true
   steps = chomp(<<-EOT
     steps:
+      ${indent(2, chomp(local.scaler_trigger))}
       - label: ":pipeline: gc"
         command: "buildkite-agent pipeline upload .buildkite/gc.yml"
         agents:

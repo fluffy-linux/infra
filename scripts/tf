@@ -28,7 +28,10 @@ cd "$(dirname "$0")/../terraform"
 GITHUB_TOKEN=$(../scripts/github-app-token)
 TF_VAR_github_user_token=$(pass show fluffy/github-terraform-token)
 BUILDKITE_API_TOKEN=$(pass show fluffy/buildkite-terraform-token)
-export GITHUB_TOKEN TF_VAR_github_user_token BUILDKITE_API_TOKEN
+# The scaler's secrets (terraform/scaler.tf): write-only, never in the state.
+TF_VAR_scaler_app_key=$(pass show fluffy/scaler-app-key)
+TF_VAR_scaler_buildkite_token=$(pass show fluffy/scaler-buildkite-token | head -1)
+export GITHUB_TOKEN TF_VAR_github_user_token BUILDKITE_API_TOKEN TF_VAR_scaler_app_key TF_VAR_scaler_buildkite_token
 
 umask 077
 dir="${XDG_RUNTIME_DIR:?the runtime directory, for the state}/fluffy-tf"
