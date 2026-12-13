@@ -9,7 +9,8 @@
 # minted from its key in the password store (scripts/github-app-token),
 # and, for the mirror App's installation alone, a user's classic token
 # (fluffy/github-terraform-token: no App may change another's installation);
-# Buildkite's comes from the store (fluffy/buildkite-terraform-token).
+# Buildkite's comes from the store (fluffy/buildkite-terraform-token), and
+# so does the Hugging Face Hub's (fluffy/huggingface-token).
 # They reach terraform in its environment, never on a command line.  That
 # store never leaves this machine.
 #
@@ -28,12 +29,13 @@ cd "$(dirname "$0")/../terraform"
 GITHUB_TOKEN=$(../scripts/github-app-token)
 TF_VAR_github_user_token=$(pass show fluffy/github-terraform-token)
 BUILDKITE_API_TOKEN=$(pass show fluffy/buildkite-terraform-token)
+HF_TOKEN=$(pass show fluffy/huggingface-token)
 # The scaler's secrets (terraform/scaler.tf): write-only, never in the state.
 TF_VAR_scaler_app_key=$(pass show fluffy/scaler-app-key)
 TF_VAR_scaler_buildkite_token=$(pass show fluffy/scaler-buildkite-token | head -1)
 # The world manifests' signing key (terraform/signing.tf): write-only too.
 TF_VAR_world_signing_key=$(pass show fluffy/signify-world-secret)
-export GITHUB_TOKEN TF_VAR_github_user_token BUILDKITE_API_TOKEN TF_VAR_scaler_app_key TF_VAR_scaler_buildkite_token TF_VAR_world_signing_key
+export GITHUB_TOKEN TF_VAR_github_user_token BUILDKITE_API_TOKEN HF_TOKEN TF_VAR_scaler_app_key TF_VAR_scaler_buildkite_token TF_VAR_world_signing_key
 
 umask 077
 dir="${XDG_RUNTIME_DIR:?the runtime directory, for the state}/fluffy-tf"

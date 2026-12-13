@@ -16,6 +16,11 @@ terraform {
       source  = "integrations/github"
       version = "~> 6.0"
     }
+    # The user's own provider (github.com/toushun/terraform-provider-huggingface).
+    huggingface = {
+      source  = "toushun/huggingface"
+      version = "~> 0.1"
+    }
   }
 }
 
@@ -47,3 +52,8 @@ provider "github" {
   owner = "fluffy-linux"
   token = var.github_user_token
 }
+
+# The Hugging Face Hub, with the fluffy-linux organization's fine-grained
+# token (pass: fluffy/huggingface-token) as HF_TOKEN in the environment;
+# scripts/tf sets it.
+provider "huggingface" {}
