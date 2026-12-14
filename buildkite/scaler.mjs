@@ -5,7 +5,8 @@
 // fluffy, fluffy-phase, gc and mirror pipelines trigger it as they begin
 // (SCALER_EVENT=begin) and as they end (end), with no schedule.
 //
-// The rule, from the builds Buildkite has scheduled or running:
+// The rule, from the builds Buildkite has scheduled or running (or
+// failing: running still, with a job failed):
 //   a build of fluffy or fluffy-phase on main   gha 10, gha-arm64 10
 //   else a gc build                             gha 4
 //   else a mirror build                         mirror 4
@@ -59,10 +60,13 @@ async function call(url, auth, method = "GET", body) {
   return r.status === 204 ? null : r.json();
 }
 
-// The builds: every scheduled or running build of the organization (but
-// the scaler's own, and, as a build ends, the build that is ending).
+// The builds: every scheduled, running or failing build of the
+// organization (but the scaler's own, and, as a build ends, the build that
+// is ending).  Failing is a running build with a job failed: mirror build
+// 23 (2026-12-14), its scaler trigger failed, was failing, and its job
+// still waited for a runner.
 const builds = (await call(
-  `https://api.buildkite.com/v2/organizations/${ORG}/builds?state[]=scheduled&state[]=running&per_page=100`,
+  `https://api.buildkite.com/v2/organizations/${ORG}/builds?state[]=scheduled&state[]=running&state[]=failing&per_page=100`,
   `Bearer ${bk}`)).filter((b) => b.pipeline.slug !== "scaler" && !(EVENT === "end" && b.id === FROM));
 const active = (slugs, branch) => builds.some((b) => slugs.includes(b.pipeline.slug) && (!branch || b.branch === branch));
 const want = active(["fluffy", "fluffy-phase"], "main") ? { gha: 10, "gha-arm64": 10 }
