@@ -20,3 +20,18 @@ resource "huggingface_repo" "unkernel_test" {
   gated                = "off"
   discussions_disabled = false
 }
+
+# The demo's boot disks (the user, 2026-12-14: "fluffy-linux/images seems
+# reasonable"): Unkernel's seed and its data disk's template under
+# unkernel/ (seed-<sha256>.btrfs, data-<sha256>.kwsparse.gz, seed.json,
+# the fluffy repo's ci/unkernel-seed), which the page at try.libfluffy.so
+# reads by its resolve URLs.  Published weekly (Sunday 10:00 UTC), by
+# hand to begin with.
+resource "huggingface_repo" "images" {
+  organization         = data.huggingface_organization.fluffy.name
+  type                 = "dataset"
+  name                 = "images"
+  visibility           = "public"
+  gated                = "off"
+  discussions_disabled = false
+}
