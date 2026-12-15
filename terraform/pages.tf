@@ -2,17 +2,17 @@
 # on GitHub Pages, the heavy images on Hugging Face; "it could go in
 # fluffy repo on an orphan Branch ... I think of infra more of 'I build
 # the house you bring the furniture'"): the fluffy repository's Pages,
-# served from its orphan branch pages, https://fluffy-linux.github.io/fluffy/.
+# served from its orphan branch pages, at https://try.libfluffy.so (the
+# user, 2026-12-15; under the organization's site, libfluffy.so, below).
 # Pages itself is turned on (github.tf, the fluffy repository's pages
 # block) once the first deploy has made the branch: GitHub turns Pages on
 # only for a branch that exists.
 # The furniture is the fluffy repo's: ci/pages makes the site from the
 # signed world main.unkernel (the page, Unkernel's kernel and its SDK,
 # their images unpacked) and pushes it as one fresh commit on pages; its
-# steps are .buildkite/pages.yml.  The house is here: Pages turned on
-# (github.tf, the fluffy repository's pages block), the pipeline that
-# runs it, the key it pushes with, and the guard that keeps that key to
-# pages.
+# steps are .buildkite/pages.yml.  The house is here: Pages, the
+# pipeline that runs it, the key it pushes with, and the guard that keeps
+# that key to pages.
 
 # The key the pages pipeline pushes with: a deploy key of the fluffy
 # repository, write.  A deploy key can't be held to one branch, so
@@ -113,4 +113,37 @@ resource "buildkite_pipeline_schedule" "pages_weekly" {
   branch      = "main"
   commit      = "HEAD"
   enabled     = true
+}
+
+# The organization's own site (the user, 2026-12-15: "Can I have an org
+# webpage at libfluffy.so"; the demo "try.libfluffy.so"): the repository
+# fluffy-linux.github.io, its Pages from main, at the domain libfluffy.so.
+# Made empty: its first commit, like every commit of ours, is signed with
+# the project's key (the user: "the initial commit won't be signed", of
+# GitHub's auto_init), pushed to main; Pages is turned on, with its
+# domain, once that commit is there (GitHub turns Pages on only for a
+# branch that exists).  The demo keeps its own
+# subdomain: fluffy's Pages block (github.tf, once the first deploy has
+# made the branch pages) gets cname try.libfluffy.so.  DNS (the user's, at
+# the registrar): libfluffy.so's A and AAAA records at GitHub Pages'
+# addresses, www and try CNAMEs to fluffy-linux.github.io; the domain
+# verified in the organization's Pages settings (no provider resource).
+# HTTPS is enforced once GitHub has its certificate (https_enforced, a
+# later apply: GitHub refuses it before).
+resource "github_repository" "site" {
+  name         = "fluffy-linux.github.io"
+  description  = "libfluffy.so: Fluffy Linux's home"
+  homepage_url = "https://libfluffy.so"
+  visibility   = "public"
+
+  has_issues    = false
+  has_projects  = false
+  has_wiki      = false
+  has_downloads = false
+
+  archive_on_destroy = true
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
