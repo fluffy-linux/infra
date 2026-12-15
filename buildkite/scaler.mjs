@@ -3,7 +3,16 @@
 // (terraform/scaler.tf) on Buildkite's smallest hosted agent, with no
 // checkout (this file is the step's command), when a build asks: the
 // fluffy, fluffy-phase, gc and mirror pipelines trigger it as they begin
-// (SCALER_EVENT=begin) and as they end (end), with no schedule.
+// (SCALER_EVENT=begin) and as they end (end); and, while there is work,
+// its own schedule every 10 minutes (tick), which tops up what idle
+// runners left (a phase's lull: gcc building an hour while the others
+// idle out).  The schedule switches itself (the user, 2026-12-15: "It
+// should be on a schedule yes but it should know how to enable and
+// disable itself based on if anything is running"; "I'd rather not have
+// always on, it's too easy to chew through a budget unintentionally"):
+// a begin that wants runners turns it on; a tick or an end that finds no
+// work turns it off.  Terraform makes it, off, and leaves its switch to
+// this.
 //
 // The rule, from the builds Buildkite has scheduled or running (or
 // failing: running still, with a job failed):
@@ -21,13 +30,14 @@
 // (ci/gha-agent.sh).  GitHub's Free plan runs 20 jobs at once, and the
 // rule never asks for more.
 //
-// Environment: SCALER_BUILDKITE_TOKEN (a Buildkite API token, read_builds
-// alone), SCALER_APP_KEY (the scaler GitHub App's private key: Actions read
-// and write, on fluffy alone; each round mints a token of fluffy and
-// actions alone, and revokes it), both Buildkite secrets; SCALER_EVENT,
-// begin or end (the trigger's); BUILDKITE_TRIGGERED_FROM_BUILD_ID;
-// SCALER_DRY_RUN=1: say what it would start or cancel, do nothing.
-// Nothing secret is printed.
+// Environment: SCALER_BUILDKITE_TOKEN (a Buildkite API token: read_builds,
+// and read_pipelines and write_pipelines for its schedule's switch),
+// SCALER_APP_KEY (the scaler GitHub App's private key: Actions read and
+// write, on fluffy alone; each round mints a token of fluffy and actions
+// alone, and revokes it), both Buildkite secrets; SCALER_EVENT, begin or
+// end (the trigger's) or tick (the schedule's); BUILDKITE_TRIGGERED_FROM_
+// BUILD_ID; SCALER_DRY_RUN=1: say what it would start, cancel or switch,
+// do nothing.  Nothing secret is printed.
 import { createSign } from "node:crypto";
 
 const ORG = "fluffy-linux";
@@ -37,8 +47,9 @@ const APP_CLIENT_ID = "Iv23liFfCwdwOZHLjyfS";
 const INSTALLATION = "192425543";
 const STALE = 600;
 const DRY = process.env.SCALER_DRY_RUN === "1";
+const SCHEDULE = "tick";
 const EVENT = process.env.SCALER_EVENT;
-if (EVENT !== "begin" && EVENT !== "end") throw new Error(`SCALER_EVENT is begin or end, not ${EVENT}`);
+if (!["begin", "end", "tick"].includes(EVENT)) throw new Error(`SCALER_EVENT is begin, end or tick, not ${EVENT}`);
 const FROM = process.env.BUILDKITE_TRIGGERED_FROM_BUILD_ID || "";
 
 const need = (name) => process.env[name] || (() => { throw new Error(`${name} unset`); })();
@@ -74,7 +85,22 @@ const want = active(["fluffy", "fluffy-phase"], "main") ? { gha: 10, "gha-arm64"
   : active(["mirror"]) ? { mirror: 4 }
   : {};
 console.log(`${EVENT}; builds: ${builds.map((b) => `${b.pipeline.slug}#${b.number} ${b.branch} ${b.state}`).join(", ") || "none"}`);
-if (EVENT === "begin" && Object.keys(want).length === 0) {
+const work = Object.keys(want).length > 0;
+
+// The schedule's switch: on while there is work, off once there is none
+// (a begin with work, a tick or an end without).  Its one schedule, by
+// label; switched only when it isn't already as wanted.
+if ((EVENT === "begin" && work) || (EVENT !== "begin" && !work)) {
+  const pipe = `https://api.buildkite.com/v2/organizations/${ORG}/pipelines/scaler/schedules`;
+  const tick = (await call(pipe, `Bearer ${bk}`)).find((s) => s.label === SCHEDULE);
+  if (!tick) throw new Error(`the scaler pipeline has no schedule "${SCHEDULE}"`);
+  if (tick.enabled !== work) {
+    if (!DRY) await call(`${pipe}/${tick.id}`, `Bearer ${bk}`, "PATCH", { enabled: work });
+    console.log(`schedule ${SCHEDULE}: ${DRY ? "would switch" : "switched"} ${work ? "on" : "off"}`);
+  }
+}
+
+if (EVENT === "begin" && !work) {
   console.log("nothing to start");
   process.exit(0);
 }
@@ -97,7 +123,9 @@ try {
       status === "in_progress" || now - Date.parse(r.created_at) / 1000 < STALE));
   }
   const queueOf = (r) => (r.display_title || "").replace(/^agent /, "");
-  if (EVENT === "begin") {
+  // A tick with work tops up as a begin does; one without cancels the
+  // queued runs as an end does.
+  if (EVENT === "begin" || (EVENT === "tick" && work)) {
     for (const [queue, most] of Object.entries(want)) {
       const have = runs.filter((r) => queueOf(r) === queue).length;
       const start = Math.max(0, most - have);
