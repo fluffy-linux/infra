@@ -35,9 +35,8 @@ TF_VAR_scaler_app_key=$(pass show fluffy/scaler-app-key)
 TF_VAR_scaler_buildkite_token=$(pass show fluffy/scaler-buildkite-token | head -1)
 # The world manifests' signing key (terraform/signing.tf): write-only too.
 TF_VAR_world_signing_key=$(pass show fluffy/signify-world-secret)
-TF_VAR_pages_signing_key=$(pass show fluffy/pages-signing-key)
 TF_VAR_hf_images_token=$(pass show fluffy/hf-images-token | head -1)
-export GITHUB_TOKEN TF_VAR_github_user_token BUILDKITE_API_TOKEN HF_TOKEN TF_VAR_scaler_app_key TF_VAR_scaler_buildkite_token TF_VAR_world_signing_key TF_VAR_pages_signing_key TF_VAR_hf_images_token
+export GITHUB_TOKEN TF_VAR_github_user_token BUILDKITE_API_TOKEN HF_TOKEN TF_VAR_scaler_app_key TF_VAR_scaler_buildkite_token TF_VAR_world_signing_key TF_VAR_hf_images_token
 
 umask 077
 dir="${XDG_RUNTIME_DIR:?the runtime directory, for the state}/fluffy-tf"

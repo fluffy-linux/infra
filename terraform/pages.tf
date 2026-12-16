@@ -1,47 +1,20 @@
 # Fluffy in the browser on GitHub Pages (the user, 2026-12-15: the page
 # on GitHub Pages, the heavy images on Hugging Face; "it could go in
 # fluffy repo on an orphan Branch ... I think of infra more of 'I build
-# the house you bring the furniture'"): the fluffy repository's Pages,
-# served from its orphan branch pages, at https://try.libfluffy.so (the
-# user, 2026-12-15; under the organization's site, libfluffy.so, below).
-# Pages itself is turned on (github.tf, the fluffy repository's pages
-# block) once the first deploy has made the branch: GitHub turns Pages on
-# only for a branch that exists.
-#
-# The furniture is the fluffy repo's: its workflow .github/workflows/
-# pages.yml (by hand, and weekly after the seed's job) runs ci/pages, which
-# makes the site from the signed world main.unkernel (the page, Unkernel's
-# kernel and its SDK, their images unpacked) and pushes it as one fresh
-# commit on pages, with the workflow's own token (contents: write) and
-# signed with a key of its own (the user, 2026-12-15: "use a custom GHA
-# that grabs a gpg key from secrets, a new one just for page commit
-# signing"; a deploy key, tried first, can't also be a signing key).  Its
-# steps are plain commands, as the organization allows only a
-# repository's own actions (github.tf).  The house is here: Pages, the
-# signing key's secret, and the guard that keeps the workflow's token to
-# pages.
+# the house you bring the furniture'"; 2026-12-16: "Pages Branch deploys
+# pages, main branch deploys build kite"): the fluffy repository's Pages,
+# served from its branch pages, at https://try.libfluffy.so (github.tf's
+# pages block).  The furniture is that branch: the loader's own source
+# (index.html, sw.js, data-worker.js, CNAME, .nojekyll), committed there
+# and signed like any change, which GitHub Pages deploys on push; nothing
+# on main builds or deploys it.  The house is here: Pages and its domain,
+# the guard below, and the organization's site.  (Until 2026-12-16 a
+# workflow made the site from a world and pushed it with a signing key of
+# its own, PAGES_SIGNING_KEY: deleted with it.)
 
-# The pages workflow's signing key: a GPG key of its own, with no
-# passphrase, for the deploy's commits alone (its public half on the
-# user's account, so they show as verified).  Its private half is in pass
-# (fluffy/pages-signing-key, which scripts/tf passes), in this state
-# (GPG-encrypted, scripts/tf: the provider has no write-only secret) and
-# in the fluffy repository's Actions secret, which only its workflows
-# read (pull requests are off, and forks' workflows get no secrets).
-variable "pages_signing_key" {
-  description = "The pages workflow's GPG signing key, armored (pass fluffy/pages-signing-key)."
-  type        = string
-  sensitive   = true
-}
-
-resource "github_actions_secret" "pages_signing_key" {
-  repository      = github_repository.own["fluffy"].name
-  secret_name     = "PAGES_SIGNING_KEY"
-  plaintext_value = var.pages_signing_key
-}
-
-# Only an admin updates any branch of fluffy but pages: a workflow's token
-# with contents: write (the pages workflow's) may push pages alone.
+# Only an admin updates any branch of fluffy but pages: anything else that
+# may write the repository's contents (a workflow's token with contents:
+# write) may push pages alone.
 # Nothing else pushes fluffy's branches (CI pushes none: images and
 # worlds go to the registry); the user, and anything pushing as the user,
 # is an admin (role 5, as own_branches_history: an App sees
