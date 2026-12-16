@@ -2,7 +2,7 @@
 // round, then exit.  It runs as the scaler pipeline's one step
 // (terraform/scaler.tf) on Buildkite's smallest hosted agent, with no
 // checkout (this file is the step's command), when a build asks: the
-// fluffy, fluffy-phase, gc and mirror pipelines trigger it as they begin
+// fluffy, fluffy-phase, gc, mirror and images pipelines trigger it as they begin
 // (SCALER_EVENT=begin) and as they end (end); and, while there is work,
 // its own schedule every 10 minutes (tick), which tops up what idle
 // runners left (a phase's lull: gcc building an hour while the others
@@ -19,6 +19,7 @@
 //   a build of fluffy or fluffy-phase on main   gha 10, gha-arm64 10
 //   else a gc build                             gha 4
 //   else a mirror build                         mirror 4
+//   else an images build                        gha-arm64 1
 //   else                                        nothing
 // For each queue it starts as many agent runs of the fluffy repo's
 // .github/workflows/buildkite-agent.yml as it wants beyond those queued
@@ -83,6 +84,7 @@ const active = (slugs, branch) => builds.some((b) => slugs.includes(b.pipeline.s
 const want = active(["fluffy", "fluffy-phase"], "main") ? { gha: 10, "gha-arm64": 10 }
   : active(["gc"]) ? { gha: 4 }
   : active(["mirror"]) ? { mirror: 4 }
+  : active(["images"]) ? { "gha-arm64": 1 }
   : {};
 console.log(`${EVENT}; builds: ${builds.map((b) => `${b.pipeline.slug}#${b.number} ${b.branch} ${b.state}`).join(", ") || "none"}`);
 const work = Object.keys(want).length > 0;
