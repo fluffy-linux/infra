@@ -16,11 +16,6 @@ terraform {
       source  = "integrations/github"
       version = "~> 6.0"
     }
-    # The pages deploy key (pages.tf), made here.
-    tls = {
-      source  = "hashicorp/tls"
-      version = "~> 4.0"
-    }
     # The user's own provider (github.com/toushun/terraform-provider-huggingface).
     huggingface = {
       source  = "toushun/huggingface"
