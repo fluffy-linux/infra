@@ -72,6 +72,22 @@ resource "github_repository" "own" {
 
   archive_on_destroy = true
 
+  # fluffy's GitHub Pages, Fluffy in the browser: its orphan branch pages,
+  # as it is (ci/pages adds .nojekyll), at fluffy-linux.github.io/fluffy/
+  # until the domain is verified (the user, 2026-12-15: "It'll have to be
+  # a GitHub.io page until DNS txt propagating"), then try.libfluffy.so
+  # (cname; pages.tf).
+  dynamic "pages" {
+    for_each = each.key == "fluffy" ? [1] : []
+    content {
+      build_type = "legacy"
+      source {
+        branch = "pages"
+        path   = "/"
+      }
+    }
+  }
+
   lifecycle {
     prevent_destroy = true
   }
