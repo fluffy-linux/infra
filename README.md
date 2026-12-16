@@ -48,6 +48,10 @@ local password store, and its state from a store of its own (below).
     `repos.auto.tfvars.json`, once its installation id is in
     `mirror-app.auto.tfvars.json` (below).
 
+- `relay/`: the Wisp relay that carries the network of Fluffy's page at
+  https://try.libfluffy.so, on Fly.io (below, "The relay"), deployed by
+  `scripts/relay-deploy`.
+
 Nothing persists on the agents. swctl fetches unchanged recipes' images
 from the binary cache, the public package `ghcr.io/fluffy-linux/sw`, and
 publishes new ones there with the runner job's own `GITHUB_TOKEN` (the
@@ -128,3 +132,96 @@ re-encrypts the state for every listed key).  Never a shared key.
 
 `scripts/tf plan -refresh=false` takes seconds; a full plan reads every
 GitHub resource back first (about 600), which takes minutes.
+
+## The relay
+
+Fluffy's page runs a machine in the browser whose network is the Unkernel
+SDK's user-mode stack; a browser has no sockets, so the stack sends each of
+the guest's TCP connections over one WebSocket, in the Wisp v1 protocol, to
+the relay at `wss://relay.libfluffy.so/`, which opens the real connection
+if its policy allows it (the user, 2026-12-16: "Fly.io it is then").  Our
+own code, since the policy is the point: Node's standard library and
+nothing else (`relay/websocket.mjs`, the WebSocket; `relay/wisp-relay.mjs`,
+Wisp and the policy; `relay/main.mjs`, the deployed entry), in Node's
+official image, pinned by digest (`relay/Dockerfile`), on one Fly machine
+(`relay/fly.toml`).
+
+The policy, each rule's reason in `wisp-relay.mjs`: the WebSocket's Origin
+`https://try.libfluffy.so`; TCP to port 443 of `ghcr.io` and
+`pkg-containers.githubusercontent.com` alone (what `swctl upgrade` needs),
+by name, never an address; every address the name resolves to public
+unicast, IPv4 and IPv6, checked by the relay, which connects to the
+addresses it checked; per WebSocket at most 32 streams and 1 GiB, per
+client (Fly-Client-IP; IPv6 by /64) at most 4 WebSockets at once and 2 GiB
+a UTC day; the whole relay at most 3 GiB a day (the costs, below).  A
+refused stream is a Wisp CLOSE (0x48 blocked, 0x49 throttled, ...), which
+the guest sees as a reset; a refused WebSocket an HTTP 403, 429 or 503,
+which the guest sees as no network.  The day's counts live on a volume
+(`/data/relay/budget.json`: today's alone, each client's by address), so
+that they outlast the machine's stops.
+
+The log, one line per refusal and one per WebSocket closed (its streams,
+bytes and seconds), never a payload, a client by its network alone (IPv4
+/24, IPv6 /48: enough to see abuse from one place and block it):
+
+```
+FLY_API_TOKEN=$(pass show fluffy/fly-token | head -1) flyctl logs -a fluffy-relay
+```
+
+The tests (Node 26; openssl makes the TLS test's certificate), the SDK's
+own Wisp client among them when `UNKERNEL` names a checkout of the
+Unkernel fork's `fluffy/v0.3.0-261211-8c60aa6`:
+
+```
+cd relay && UNKERNEL=<the fork's checkout> node --test test/
+```
+
+### Deploying
+
+The app `fluffy-relay` is made (the user's, in the organization
+`toushun`), and its deploy token is in the password store,
+`fluffy/fly-token` (deploy-scoped: this app alone).  With `flyctl` and
+docker on the path:
+
+1. `scripts/relay-deploy`: builds the image with the local docker, pushes
+   it to Fly's registry and starts the one machine.  The first deploy also
+   makes the volume `relay_state` (1 GB) and the app's addresses (a shared
+   IPv4 and an IPv6, both free).
+2. The domain, once: `FLY_API_TOKEN=$(pass show fluffy/fly-token | head -1)
+   flyctl certs add relay.libfluffy.so -a fluffy-relay` prints the DNS
+   record to add at the registrar (a CNAME `relay` to the app's target,
+   `egzzq6g.fluffy-relay.fly.dev` when the app was made); `flyctl certs
+   show relay.libfluffy.so -a fluffy-relay` says when the certificate is
+   issued.  Then `curl https://relay.libfluffy.so/healthz` answers `ok`.
+3. The page's side is the loader's, on the fluffy repository's branch
+   `pages`: its network spec, `wss://relay.libfluffy.so/`.
+
+A later change: merge to main, then `scripts/relay-deploy` again.  A
+rollback: `FLY_API_TOKEN=... flyctl releases -a fluffy-relay --image`
+lists the releases' images, and `scripts/relay-deploy --image <one>`
+deploys an earlier one (or `scripts/relay-deploy` from an earlier commit).
+
+### Costs
+
+Fly's prices (docs.fly.io/about/pricing, 2026-12-16): its Free plan has $1
+of credit without a card, then $5 of usage a month once a card is added.
+What the relay uses of it:
+
+- the machine, shared-cpu-1x with 256 MB: $2.19 a month were it never
+  stopped, billed by the second while it runs; it stops when no
+  WebSocket is left (the relay closes one idle for 5 minutes), so it runs
+  while pages are open;
+- stopped, its root file system: $0.15 a GB a month (the image is 180 MB:
+  about $0.03);
+- the volume, 1 GB: $0.15 a month, always;
+- egress, to the browsers: $0.02/GB from North America and Europe,
+  $0.04 from Asia Pacific, Oceania and South America, $0.12 from Africa
+  and India (inbound, the registry's answers, is free).  The relay's day,
+  3 GiB, makes that at most 100 GB in a 31-day month: $2.00 at $0.02, so
+  with the machine never stopped ($2.23 in such a month) and the volume
+  and image, the whole day spent every day stays under $5 ($4.41); at
+  $0.04 it is $6.40, at $0.12 $14.39 (Fly prices egress by region; where
+  the browsers are decides which);
+- free: the shared IPv4, IPv6, the certificate (the first 10), the
+  builders (unused: it is built here).
+

@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Deploys the relay (relay/; README, "The relay") to Fly.io, the app
+# fluffy-relay: flyctl builds the image here, with the local docker (no
+# remote builder), pushes it to Fly's registry and replaces the one
+# machine (--ha=false: never a second).  Any arguments go to flyctl
+# deploy; a rollback is an earlier release's image:
+#
+#   scripts/relay-deploy
+#   scripts/relay-deploy --image registry.fly.io/fluffy-relay:deployment-...
+#
+# The token is the app's deploy token (fluffy-relay alone: it can't make
+# or touch anything else) from the local password store,
+# fluffy/fly-token, given to flyctl in its environment, never on a
+# command line.
+set -euo pipefail
+
+cd "$(dirname "$0")/../relay"
+
+FLY_API_TOKEN=$(pass show fluffy/fly-token | head -1)
+export FLY_API_TOKEN
+
+exec flyctl deploy --config fly.toml --local-only --ha=false "$@"

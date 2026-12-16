@@ -1,0 +1,56 @@
+# The relay on Fly.io (the user, 2026-12-16: "Fly.io it is then"): the
+# app fluffy-relay (made by the user, in the organization toushun), one
+# machine, the smallest, that Fly stops when no connection is left and
+# starts again on the next one.  Deployed by scripts/relay-deploy; this
+# file is all of its settings (README, "The relay").
+app = "fluffy-relay"
+# Ashburn: next to GitHub's registry; egress from North America is
+# Fly's cheapest ($0.02/GB).
+primary_region = "iad"
+# A stop is SIGTERM (main.mjs closes the WebSockets and saves the budget
+# within 3 s), SIGKILL 5 s later.
+kill_signal = "SIGTERM"
+kill_timeout = "5s"
+
+[build]
+  dockerfile = "Dockerfile"
+
+# The daily budget's state (wisp-relay.mjs, Budget): a machine's root
+# file system starts from the image each time it starts, and Fly stops
+# this one whenever it is idle, so a day's counts need a volume to last
+# the day.  1 GB, the least ($0.15 a month); made by the first deploy.
+[mounts]
+  source = "relay_state"
+  destination = "/data"
+  initial_size = "1gb"
+
+# relay.libfluffy.so: Fly's proxy ends TLS (its certificate, fly certs)
+# and passes HTTP, the WebSocket's upgrade included, to port 8080, with
+# the client's address in Fly-Client-IP.
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  # A connection is a WebSocket (a page has one; the relay allows 4 a
+  # client).  Each holds at most about 4 MiB of buffers (two 1 MiB high
+  # water marks and a read per stream), so 25 fit the 256 MB machine
+  # with Node's own ~50 MB; past them Fly's proxy holds new ones back.
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 20
+    hard_limit = 25
+
+  # Fly's check, for deploys: the relay answers GET /healthz.
+  [[http_service.checks]]
+    grace_period = "5s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+# shared-cpu-1x, 256 MB: $2.19 a month were it never stopped.
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
