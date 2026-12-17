@@ -12,9 +12,14 @@ terraform {
       source  = "buildkite/buildkite"
       version = "~> 1.0"
     }
+    # The user's fork of integrations/github (2026-12-17: "spike a fork
+    # of terraform-provider-github that batches things with graphql ...
+    # to dramatically cut down the time of terraform apply"):
+    # github.com/toushun/terraform-provider-github, upstream 6.13.0 with
+    # prefetch (below) and three fixes to the newer client's cache.
     github = {
-      source  = "integrations/github"
-      version = "~> 6.0"
+      source  = "toushun/github"
+      version = "~> 6.13.1"
     }
     # The user's own provider (github.com/toushun/terraform-provider-huggingface).
     huggingface = {
@@ -35,6 +40,12 @@ provider "buildkite" {
 # environment, which scripts/tf mints (scripts/github-app-token).
 provider "github" {
   owner = "fluffy-linux"
+  # The organization's repositories, custom property values and rulesets
+  # read in a few batched requests (REST lists and GraphQL) on first use,
+  # each resource's refresh served from them until the first write: a
+  # plan's ~800 requests, one at a time, become ~16.  Anything the batch
+  # can't give exactly is read as before.
+  prefetch = true
 }
 
 # GitHub as a user, for the one thing no App may do: change which

@@ -6,6 +6,9 @@ provider "registry.terraform.io/buildkite/buildkite" {
   constraints = "~> 1.0"
   hashes = [
     "h1:9/WmxGmmSqinvMaGAj4PXfLY4H5CbxaN75nL01yo10M=",
+    "h1:Pwoo87TR5br3DmZ4CdutC5FxRnqukYBxJOt5KMJ9bm0=",
+    "h1:hViZ9DWcl5Kq88FPRjwCQpMzn8NQxMmKp8xCoF0rIvw=",
+    "h1:pkCkcrmb2KhlQ2k5HkFRFtyJtcsNwWikehQIpSeKDL8=",
     "zh:4517cdd3551b2c3c892eb91edb3af3b77237aebedf07e7145f0c57537eb31b46",
     "zh:4f34bd6bac263031654cfe75db1e7b370f88e31e3fac68e378d145b4b9985847",
     "zh:541d4532c875b2ee7ecb98da9a1461e76788893b623b0adf7c634d9fff7770e3",
@@ -38,10 +41,38 @@ provider "registry.terraform.io/integrations/github" {
   ]
 }
 
+provider "registry.terraform.io/toushun/github" {
+  version     = "6.13.1"
+  constraints = "~> 6.13.1"
+  hashes = [
+    "h1:+xWTx5neQ9cpBZn8BUvjjhZ33DBp5pYnunlMj86bRms=",
+    "h1:2DGTXviJMkCcp6fl7uihkfixq+O8av+XXT3o0JTiJz8=",
+    "h1:hxXwcXqdBaz9Rqndn74JMV98hgTIFpLFMuQnzbs0C28=",
+    "h1:pilQLnZr7CzlrSwiHnDc8H80Bv1bx7fPcXj5QJsPg8k=",
+    "zh:191af34307596786b53371e079c11c0e934fb17867b42a8bdf1249adcc307252",
+    "zh:1c78fa09a7001d87a42e4dbd76d859c3ef6a0161f9c936f30847bbdcae8a0f59",
+    "zh:485772933d2687fa403924c42d4be7ba26c5c231b38e42f58aac4852c008a1ea",
+    "zh:4d6926a3ae335c00379c95c9c0cccbbb215233888435309c2b84bd4bd24c77c5",
+    "zh:5155b43e100c71698362f236d00fd8ded10ccf9997fdc8832d26f126f1cde1c0",
+    "zh:7511800035ff474d8ae58d756aa95227250ac8cdf325f002d5e487abfb4d1564",
+    "zh:9a347adc96dfd94692367ecae510e660dffebab596d2966a840814a000f5dbd9",
+    "zh:9a75d78fae941a62d2fd2eabcfc790076ef524ab17e4f7c967b0d535a9284465",
+    "zh:b4c87c2dcc13c16cdd1422b141b04ef1d8de7b244875026dd9db0e423138eb4e",
+    "zh:c9f13008b2f16509afb082fa8e11bdf55e930e1f6c31cd8d2efd373cf16c634c",
+    "zh:cac6fce2e8dec70f3c15a873803f164111c41f5d84d4bf96527ff29a64238725",
+    "zh:dc42a06a7016c2ffb664b982b83f7c8b9403ce0fa10146162f3044420d52e0a3",
+    "zh:e2ce2ffa650adda1da3b4c70f56c1a57343b9f9b67b5b1fec42008e9dfa1c87d",
+    "zh:fbd1fee2c9df3aa19cf8851ce134dea6e45ea01cb85695c1726670c285797e25",
+  ]
+}
+
 provider "registry.terraform.io/toushun/huggingface" {
   version     = "0.1.0"
   constraints = "~> 0.1"
   hashes = [
+    "h1:0eONlcrZABL3CIgW0tK01kpYn+jBkp3p3nuOkgAucA8=",
+    "h1:7D4+4rlfzZuXKu0hpnB/4ti5RRGCtKz79+/woXMQgFI=",
+    "h1:lv1Tn604oxHu9rWSIXA3krRr5ey8zwFruervPzl4APU=",
     "h1:zvOPZA1G/wwumZ4B87lsDU4Vx0xAlJMu1IPW4rCaH3k=",
     "zh:235275defdc07340893684d8659eb24e85c712f92e24f2961345f543b4797c15",
     "zh:2e997a0c5790a5e2493748a5514cbfeed3ec64135d3eb2ee6874ecb5cd218dc4",
