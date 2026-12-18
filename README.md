@@ -117,8 +117,9 @@ wrapper runs terraform in `terraform/` with:
   GPG-encrypted.  The wrapper decrypts it into the runtime directory
   (memory only) for the run, stores it back when terraform changed it and
   removes the plain copy.  That store, and only it, has a git remote, the
-  private repository `fluffy-linux/infra-state`; after an apply that
-  changed the state, back it up:
+  private repository `fluffy-linux/infra-state`, to which the wrapper
+  pushes a changed state as it stores it (a few tries); if the push still
+  fails, the run fails and says how to push by hand:
 
   ```
   PASSWORD_STORE_DIR=~/.local/share/fluffy-infra-state pass git push
