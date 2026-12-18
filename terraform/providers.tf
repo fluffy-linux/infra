@@ -16,10 +16,11 @@ terraform {
     # of terraform-provider-github that batches things with graphql ...
     # to dramatically cut down the time of terraform apply"):
     # github.com/toushun/terraform-provider-github, upstream 6.13.0 with
-    # prefetch (below) and three fixes to the newer client's cache.
+    # prefetch (below), three fixes to the newer client's cache, and
+    # github_repository's has_pull_requests (6.13.2).
     github = {
       source  = "toushun/github"
-      version = "~> 6.13.1"
+      version = "~> 6.13.2"
     }
     # The user's own provider (github.com/toushun/terraform-provider-huggingface).
     huggingface = {

@@ -94,12 +94,12 @@ fi
 # 4. The GitHub repository, its settings and its upstream property are
 #    Terraform's (infra/terraform/github.tf, from repos.auto.tfvars.json,
 #    as the fluffy-infra App, which may set the property; a user's token
-#    can't), and pull requests are off by infra/scripts/no-pull-requests.
+#    can't), pull requests off included.
 #    So the repository must exist before anything is pushed to it.
 if ! gh repo view "$FLUFFY_REPO" >/dev/null 2>&1; then
     echo "Error: $FLUFFY_REPO doesn't exist: add $REPO to infra/terraform/repos.auto.tfvars.json" >&2
-    echo "       (its upstream: $ORIGIN_URL), run infra/scripts/tf apply and" >&2
-    echo "       infra/scripts/no-pull-requests, then run this again." >&2
+    echo "       (its upstream: $ORIGIN_URL), run infra/scripts/tf apply," >&2
+    echo "       then run this again." >&2
     exit 1
 fi
 

@@ -65,10 +65,11 @@ resource "github_repository" "site" {
   homepage_url = "https://libfluffy.so"
   visibility   = "public"
 
-  has_issues    = false
-  has_projects  = false
-  has_wiki      = false
-  has_downloads = false
+  has_issues        = false
+  has_projects      = false
+  has_wiki          = false
+  has_downloads     = false
+  has_pull_requests = false
 
   archive_on_destroy = true
 

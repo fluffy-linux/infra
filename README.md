@@ -26,10 +26,9 @@ local password store, and its state from a store of its own (below).
     description, settings and `upstream` property; the organization's own
     repositories, fluffy and this one, and `infra-state` (private: the
     encrypted state, below); and Actions, on only in fluffy, for its own
-    workflows. Pull requests are off everywhere too, by
-    `scripts/no-pull-requests`, since the provider can't set that yet.
-    A new fork: add it to `repos.auto.tfvars.json`, apply, run
-    `scripts/no-pull-requests`, then `scripts/mkmirror.sh`;
+    workflows. Pull requests are off everywhere too (`has_pull_requests`).
+    A new fork: add it to `repos.auto.tfvars.json`, apply, then
+    `scripts/mkmirror.sh`;
   - rulesets (`rulesets.tf`), the same on every repository: tags are never
     moved or deleted, `fluffy/**` branches never deleted or force-pushed,
     fluffy's and this repository's working branches never deleted and

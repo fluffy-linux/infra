@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prints an installation token of the fluffy-infra GitHub App (App 6042689,
 # installed on fluffy-linux, all repositories: installation 188653370),
-# for scripts/tf and scripts/no-pull-requests.  A token lasts an hour.
+# for scripts/tf.  A token lasts an hour.
 #
 #   GITHUB_TOKEN=$(scripts/github-app-token)
 #

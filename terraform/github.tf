@@ -34,10 +34,11 @@ resource "github_repository" "fork" {
   description = "Modified version of ${coalesce(each.value.upstream, each.value.source)}"
   visibility  = "public"
 
-  has_issues    = false
-  has_projects  = false
-  has_wiki      = false
-  has_downloads = false
+  has_issues        = false
+  has_projects      = false
+  has_wiki          = false
+  has_downloads     = false
+  has_pull_requests = false
 
   archive_on_destroy = true
 
@@ -65,10 +66,11 @@ resource "github_repository" "own" {
   description = each.value
   visibility  = "public"
 
-  has_issues    = false
-  has_projects  = false
-  has_wiki      = false
-  has_downloads = false
+  has_issues        = false
+  has_projects      = false
+  has_wiki          = false
+  has_downloads     = false
+  has_pull_requests = false
 
   archive_on_destroy = true
 
@@ -101,10 +103,11 @@ resource "github_repository" "infra_state" {
   description = "Terraform state of fluffy-linux/infra, GPG-encrypted (a pass store)"
   visibility  = "private"
 
-  has_issues    = false
-  has_projects  = false
-  has_wiki      = false
-  has_downloads = false
+  has_issues        = false
+  has_projects      = false
+  has_wiki          = false
+  has_downloads     = false
+  has_pull_requests = false
 
   archive_on_destroy = true
 
@@ -134,6 +137,3 @@ resource "github_actions_repository_permissions" "fluffy" {
   allowed_actions = "local_only"
 }
 
-# Pull requests are off too, but the provider can't set that yet (GitHub
-# added the setting in February 2026): ../scripts/no-pull-requests does,
-# for every repository here, after an apply.
