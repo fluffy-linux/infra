@@ -17,9 +17,8 @@ apt-get update
 # pass1 builds of packages from git run autopoint in autoreconf, before
 # Fluffy's own gettext is built), gperf (they generate gnulib's iconv_open
 # tables, which release tarballs ship ready-made), help2man (bison-pass1,
-# from git, writes its man page with it), curl, squashfs-tools
-# (host-build packages are packaged with the host's mksquashfs),
-# signify-openbsd (ci/fluffyci/world.py and ci/gc.py check world
+# from git, writes its man page with it), curl, libzstd-dev (erofs-utils,
+# below), signify-openbsd (ci/fluffyci/world.py and ci/gc.py check world
 # manifests' signatures), libmount-dev, libssl-dev and
 # libcurl4-openssl-dev (the checkout's libfluffy and swctl, compiled by
 # common.sh and the tests against the host's libmount, libcrypto and
@@ -27,7 +26,7 @@ apt-get update
 apt-get -y install --no-install-recommends \
     autoconf automake autopoint bison build-essential bzip2 ca-certificates curl \
     flex gawk gettext git gnupg gperf gzip help2man libdw-dev libelf-dev libffi-dev libcurl4-openssl-dev libltdl-dev libmount-dev libssl-dev libtool m4 patch \
-    perl pkg-config python3 signify-openbsd squashfs-tools texinfo xz-utils zlib1g-dev
+    libzstd-dev perl pkg-config python3 signify-openbsd texinfo xz-utils zlib1g-dev
 
 # QEMU, for the steps that boot a Fluffy disk image (the fluffy
 # repository's boot-test.sh), and what makes the disk: sgdisk (gdisk) and
@@ -57,6 +56,25 @@ git -C /tmp/ctypes.sh checkout -q FETCH_HEAD
 (cd /tmp/ctypes.sh && autoreconf -vif && ./configure && make && make install)
 ldconfig
 rm -rf /tmp/ctypes.sh
+
+# erofs-utils from Fluffy's fork, the commit the fluffy repository's
+# sw/erofs-utils builds: host-build packages are packaged with the host's
+# mkfs.erofs, as swbuild's make_images makes every image (Ubuntu's 1.7 is
+# too old, and not the commit every runner must share for the images to
+# be reproducible), and CI reads an image with fsck.erofs --extract.
+# zstd only, as the recipe, against the host's libzstd.  In /usr/bin:
+# host-build phases' PATH is /usr/bin and /bin.
+git init -q /tmp/erofs-utils
+git -C /tmp/erofs-utils fetch -q --depth 1 \
+    https://github.com/fluffy-linux/erofs-utils.git "$EROFS_UTILS_COMMIT"
+git -C /tmp/erofs-utils checkout -q FETCH_HEAD
+(cd /tmp/erofs-utils && ./autogen.sh && ./configure --prefix=/usr \
+    --with-libzstd --disable-lz4 --disable-lzma --without-zlib --without-libdeflate \
+    --without-uuid --without-selinux --disable-fuse --without-xxhash --without-libcurl \
+    --without-openssl --without-libxml2 --without-json_c \
+    && make -j"$(nproc)" && make install)
+rm -rf /tmp/erofs-utils
+mkfs.erofs --version
 
 # ORAS, which swctl publishes the binary cache's images with (pinned
 # release, the machine's architecture's build, checked against its
