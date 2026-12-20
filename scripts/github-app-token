@@ -1,17 +1,34 @@
 #!/usr/bin/env bash
-# Prints an installation token of the fluffy-infra GitHub App (App 6042689,
-# installed on fluffy-linux, all repositories: installation 188653370),
-# for scripts/tf.  A token lasts an hour.
+# Prints an installation token of one of our GitHub Apps, by name; a
+# token lasts an hour.
 #
-#   GITHUB_TOKEN=$(scripts/github-app-token)
+#   GITHUB_TOKEN=$(scripts/github-app-token infra)
 #
-# The App's private key is in the password store (fluffy/infra-app-key);
+#   infra  fluffy-infra (App 6042689, installed on fluffy-linux, all
+#          repositories: installation 188653370), for scripts/tf.
+#   pages  fluffy-pages (App 6317688, installed on the light repository
+#          alone: installation 195396063), for
+#          scripts/pages-sync.
+#
+# Each App's private key is in the password store (fluffy/<name>-app-key);
 # it signs a JWT (RS256, with openssl) that is traded for the token (POST
 # /app/installations/ID/access_tokens).  The key, the JWT and the token
 # never reach a command line: openssl reads the key from a pipe, curl its
 # Authorization header from stdin.
 set -euo pipefail
-app_id=6042689 installation_id=188653370
+
+if test $# -ne 1; then
+    echo "usage: github-app-token infra|pages" >&2
+    exit 2
+fi
+case $1 in
+infra) app_id=6042689 installation_id=188653370 ;;
+pages) app_id=6317688 installation_id=195396063 ;;
+*)
+    echo "github-app-token: no App named $1 (infra, pages)" >&2
+    exit 2
+    ;;
+esac
 
 b64url() {
     openssl base64 -A | tr '+/' '-_' | tr -d '='
@@ -23,7 +40,7 @@ now=$(date +%s)
 header=$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)
 payload=$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' $(( now - 60 )) $(( now + 540 )) "$app_id" | b64url)
 sig=$(printf '%s.%s' "$header" "$payload" |
-    openssl dgst -sha256 -binary -sign <(pass show fluffy/infra-app-key) | b64url)
+    openssl dgst -sha256 -binary -sign <(pass show "fluffy/$1-app-key") | b64url)
 test -n "$sig" || { echo "github-app-token: signing the JWT failed" >&2; exit 1; }
 
 printf 'header = "Authorization: Bearer %s.%s.%s"\n' "$header" "$payload" "$sig" |

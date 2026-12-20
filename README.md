@@ -93,6 +93,28 @@ is made by hand, once, in this order:
    while jobs wait).  Start a `mirror` build to try it; the scaler starts
    its agents within 15 minutes.
 
+## The pages App
+
+Fluffy Linux Light's site is the light repository's `pages` branch,
+served at light.libfluffy.so: fluffy's `pages` with its own `CNAME`.
+`scripts/pages-sync CLONE` brings it up to fluffy's after each push of
+fluffy's `pages`: it pushes those commits as they are to light's
+`upstream` branch and has GitHub merge `upstream` into `pages`, so the
+merge commit is the fluffy-pages App's, signed by GitHub.
+
+The App is made by hand once:
+
+1. New GitHub App on fluffy-linux, named fluffy-pages: no webhook,
+   repository permissions Contents read and write (Metadata read comes
+   with it), installable only on this account.
+2. Install it on the light repository alone.  Put the installation's id
+   (the number in its settings URL) in
+   `terraform/pages-app.auto.tfvars.json` as
+   `{"pages_app_installation_id": "..."}`, and the App's id and the
+   installation's in `scripts/github-app-token`.
+3. Generate a private key; `pass insert -m fluffy/pages-app-key <
+   key.pem`, and shred the file.
+
 ## Apply
 
 `scripts/tf plan` and `scripts/tf apply` (any terraform arguments). The

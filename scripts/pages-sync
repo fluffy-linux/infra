@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Brings Fluffy Linux Light's site (the light repository's pages branch,
+# served at light.libfluffy.so) up to fluffy's pages branch, as the
+# fluffy-pages App.  Run it after each push of fluffy's pages, from any
+# clone of fluffy (it only fetches fluffy's pages into it):
+#
+#   scripts/pages-sync ~/fluffy-pages-clone
+#
+# The two branches differ only in CNAME, which holds each one's domain
+# (a site published from a branch takes its custom domain from that
+# file).  So the sync makes no commit of its own: it pushes fluffy's pages
+# commits as they are to the light repository's upstream branch, then
+# asks GitHub to merge upstream into pages (POST .../merges).  GitHub
+# makes that merge commit, as the App's bot, and signs it; it can't
+# conflict, since only light's own commits touch CNAME.
+#
+# The token reaches git through a credential helper reading the
+# environment, and curl through its config on stdin: never a command line.
+set -euo pipefail
+
+if test $# -ne 1; then
+    echo "usage: pages-sync CLONE" >&2
+    exit 2
+fi
+token_script=$(realpath "$(dirname "$0")")/github-app-token
+cd "$1"
+
+git fetch -q https://github.com/fluffy-linux/fluffy.git pages
+head=$(git rev-parse FETCH_HEAD)
+
+GITHUB_TOKEN=$("$token_script" pages)
+export GITHUB_TOKEN
+
+# A plain push: fluffy's pages only moves forward, so upstream does too;
+# a rewritten pages is refused here, loudly, rather than forced over.
+git -c credential.helper= \
+    -c credential.helper='!f() { test "$1" = get && printf "username=x-access-token\npassword=%s\n" "$GITHUB_TOKEN"; }; f' \
+    push -q https://github.com/fluffy-linux/light.git "$head:refs/heads/upstream"
+
+body=$(mktemp)
+trap 'rm -f "$body"' EXIT
+status=$(printf 'header = "Authorization: Bearer %s"\n' "$GITHUB_TOKEN" |
+    curl -sS --retry 3 --max-time 60 -K - -o "$body" -w '%{http_code}' -X POST \
+        -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' \
+        -d "{\"base\":\"pages\",\"head\":\"upstream\",\"commit_message\":\"Merge fluffy's pages $head\"}" \
+        https://api.github.com/repos/fluffy-linux/light/merges)
+
+case $status in
+201)
+    # Merged: say which commit, and that GitHub signed it.
+    python3 -I - "$body" <<'PY'
+import json, sys
+c = json.load(open(sys.argv[1]))
+v = c["commit"]["verification"]
+print(f"pages-sync: light's pages is {c['sha'][:12]}, {'verified' if v['verified'] else 'NOT verified (' + v['reason'] + ')'}")
+sys.exit(0 if v["verified"] else 1)
+PY
+    ;;
+204) echo "pages-sync: light's pages already has fluffy's pages ${head:0:12}" ;;
+*)
+    echo "pages-sync: the merge failed ($status):" >&2
+    cat "$body" >&2
+    exit 1
+    ;;
+esac
