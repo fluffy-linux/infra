@@ -61,6 +61,10 @@ resource "github_repository" "own" {
   for_each = {
     fluffy = "Fluffy Linux"
     infra  = "The infrastructure behind Fluffy"
+    # Fluffy Linux Light in the browser (the user, 2026-12-20: a host of
+    # its own, "cleaner to use", so it installs as an app of its own):
+    # its branch pages is fluffy's, with its own CNAME (pages.tf).
+    light = "Fluffy Linux Light in the browser: fluffy's branch pages at light.libfluffy.so"
   }
   name        = each.key
   description = each.value

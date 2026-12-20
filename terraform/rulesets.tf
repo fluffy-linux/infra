@@ -14,8 +14,8 @@
 #   force-pushed, by anyone (user, 2026-11-28: no bypass for now).  A
 #   deliberate rewrite, such as the 2026-11-28 identity change, means
 #   changing this file first.
-# - fluffy's and infra's working branches: never deleted; force-pushed
-#   only by an organization admin.
+# - fluffy's and infra's working branches, and light's pages: never
+#   deleted; force-pushed only by an organization admin.
 #
 # Nobody bypasses the tag and fluffy/** rules, an admin included; lifting
 # one is a change here, applied.
@@ -83,6 +83,7 @@ resource "github_repository_ruleset" "own_branches" {
   for_each = {
     fluffy = ["refs/heads/main", "refs/heads/master"]
     infra  = ["refs/heads/main"]
+    light  = ["refs/heads/pages"]
   }
   repository  = github_repository.own[each.key].name
   name        = "working branches: never deleted, force-pushed by admins only"
@@ -105,6 +106,7 @@ resource "github_repository_ruleset" "own_branches_history" {
   for_each = {
     fluffy = ["refs/heads/main", "refs/heads/master"]
     infra  = ["refs/heads/main"]
+    light  = ["refs/heads/pages"]
   }
   repository  = github_repository.own[each.key].name
   name        = "working branches: force-pushed by admins only"
