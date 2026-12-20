@@ -55,6 +55,18 @@ resource "github_repository_custom_property" "upstream" {
   property_value = [each.value.upstream]
 }
 
+# The own repositories' GitHub Pages, by repository: its domain.  fluffy's,
+# Fluffy in the browser: its orphan branch pages, as it is, at
+# try.libfluffy.so (the user's domain, verified 2026-12-16; pages.tf).
+# light's, Fluffy Linux Light: its branch pages, fluffy's with its own
+# CNAME, at light.libfluffy.so (the user's CNAME light, 2026-12-20).
+locals {
+  own_pages = {
+    fluffy = "try.libfluffy.so"
+    light  = "light.libfluffy.so"
+  }
+}
+
 # The organization's own repositories (not forks): their settings, under
 # the same guards.
 resource "github_repository" "own" {
@@ -78,14 +90,13 @@ resource "github_repository" "own" {
 
   archive_on_destroy = true
 
-  # fluffy's GitHub Pages, Fluffy in the browser: its orphan branch pages,
-  # as it is (ci/pages adds .nojekyll), at try.libfluffy.so (the user's
-  # domain, verified 2026-12-16; pages.tf), HTTPS enforced.
+  # Its GitHub Pages, when it has a domain in local.own_pages: its branch
+  # pages, HTTPS enforced.
   dynamic "pages" {
-    for_each = each.key == "fluffy" ? [1] : []
+    for_each = contains(keys(local.own_pages), each.key) ? [local.own_pages[each.key]] : []
     content {
       build_type = "legacy"
-      cname      = "try.libfluffy.so"
+      cname      = pages.value
       source {
         branch = "pages"
         path   = "/"
