@@ -17,14 +17,15 @@ apt-get update
 # pass1 builds of packages from git run autopoint in autoreconf, before
 # Fluffy's own gettext is built), gperf (they generate gnulib's iconv_open
 # tables, which release tarballs ship ready-made), help2man (bison-pass1,
-# from git, writes its man page with it), curl, libzstd-dev (erofs-utils,
+# from git, writes its man page with it), cmake (ccache-pass1, the cross
+# build's compile cache, is built with it), curl, libzstd-dev (erofs-utils,
 # below), signify-openbsd (ci/fluffyci/world.py and ci/gc.py check world
 # manifests' signatures), libmount-dev, libssl-dev and
 # libcurl4-openssl-dev (the checkout's libfluffy and swctl, compiled by
 # common.sh and the tests against the host's libmount, libcrypto and
 # libcurl), and ctypes.sh's build dependencies.
 apt-get -y install --no-install-recommends \
-    autoconf automake autopoint bison build-essential bzip2 ca-certificates curl \
+    autoconf automake autopoint bison build-essential bzip2 ca-certificates cmake curl \
     flex gawk gettext git gnupg gperf gzip help2man libdw-dev libelf-dev libffi-dev libcurl4-openssl-dev libltdl-dev libmount-dev libssl-dev libtool m4 patch \
     libzstd-dev perl pkg-config python3 signify-openbsd texinfo xz-utils zlib1g-dev
 
