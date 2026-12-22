@@ -1,9 +1,7 @@
-# The versions provision.sh installs, sourced by it: ctypes.sh and
-# erofs-utils from Fluffy's forks (commits), and ORAS (a release, checked
-# against its published sha256).
+# The versions provision.sh installs, sourced by it: ctypes.sh from
+# Fluffy's fork (a commit), and ORAS (a release, checked against its
+# published sha256).
 CTYPES_SH_COMMIT=4f7fab908719abd1686ed5cfd2ef7b496e54c85e
-# The fluffy repository's sw/erofs-utils pins the same commit.
-EROFS_UTILS_COMMIT=3bf1030b7e6d01d97e06f3190a34839ec49fb465
 ORAS_VERSION=1.3.6
 # Each architecture's build's sha256 (dpkg's names: the release's).
 ORAS_SHA256_amd64=66fb0ad7206f3f6fa77ed5b552049d364ccf4b50b1684554f731f76302b52ca0

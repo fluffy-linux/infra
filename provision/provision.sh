@@ -20,16 +20,18 @@ apt-get update
 # from git, writes its man page with it), cmake (ccache-pass1, the cross
 # build's compile cache, is built with it), ccache (the compile cache of
 # the builds on the host's own tools, the toolchain's first passes:
-# swbuild takes the host's), curl, libzstd-dev (erofs-utils,
-# below), signify-openbsd (ci/fluffyci/world.py and ci/gc.py check world
-# manifests' signatures), libmount-dev, libssl-dev and
-# libcurl4-openssl-dev (the checkout's libfluffy and swctl, compiled by
-# common.sh and the tests against the host's libmount, libcrypto and
-# libcurl), and ctypes.sh's build dependencies.
+# swbuild takes the host's), curl, erofs-utils (the LTS's mkfs.erofs
+# makes the host-build packages' images, lz4hc: swbuild's erofs_host_zip;
+# Fluffy's own makes every later one), signify-openbsd
+# (ci/fluffyci/world.py and ci/gc.py check world manifests' signatures),
+# libmount-dev, libssl-dev and libcurl4-openssl-dev (the checkout's
+# libfluffy and swctl, compiled by common.sh and the tests against the
+# host's libmount, libcrypto and libcurl), and ctypes.sh's build
+# dependencies.
 apt-get -y install --no-install-recommends \
     autoconf automake autopoint bison build-essential bzip2 ca-certificates ccache cmake curl \
     flex gawk gettext git gnupg gperf gzip help2man libdw-dev libelf-dev libffi-dev libcurl4-openssl-dev libltdl-dev libmount-dev libssl-dev libtool m4 patch \
-    libzstd-dev perl pkg-config python3 signify-openbsd texinfo xz-utils zlib1g-dev
+    erofs-utils perl pkg-config python3 signify-openbsd texinfo xz-utils zlib1g-dev
 
 # QEMU, for the steps that boot a Fluffy disk image (the fluffy
 # repository's boot-test.sh), and what makes the disk: sgdisk (gdisk) and
@@ -65,29 +67,6 @@ same_time /tmp/ctypes.sh
 (cd /tmp/ctypes.sh && ./configure && make && make install)
 ldconfig
 rm -rf /tmp/ctypes.sh
-
-# erofs-utils from Fluffy's fork, the commit the fluffy repository's
-# sw/erofs-utils builds: host-build packages are packaged with the host's
-# mkfs.erofs, as swbuild's make_images makes every image (Ubuntu's 1.7 is
-# too old, and not the commit every runner must share for the images to
-# be reproducible), and CI reads an image with fsck.erofs --extract.
-# zstd only, as the recipe, against the host's libzstd, and with
-# multithreading, as the recipe: mkfs.erofs compresses on every core, the
-# image byte for byte the one a thread makes.  From ./configure: the
-# branch's last commit is the generated files.  In /usr/bin: host-build
-# phases' PATH is /usr/bin and /bin.
-git init -q /tmp/erofs-utils
-git -C /tmp/erofs-utils fetch -q --depth 1 \
-    https://github.com/fluffy-linux/erofs-utils.git "$EROFS_UTILS_COMMIT"
-git -C /tmp/erofs-utils checkout -q FETCH_HEAD
-same_time /tmp/erofs-utils
-(cd /tmp/erofs-utils && ./configure --prefix=/usr \
-    --with-libzstd --enable-multithreading --disable-lz4 --disable-lzma --without-zlib --without-libdeflate \
-    --without-uuid --without-selinux --disable-fuse --without-xxhash --without-libcurl \
-    --without-openssl --without-libxml2 --without-json_c \
-    && make -j"$(nproc)" && make install)
-rm -rf /tmp/erofs-utils
-mkfs.erofs --version
 
 # ORAS, which swctl publishes the binary cache's images with (pinned
 # release, the machine's architecture's build, checked against its
