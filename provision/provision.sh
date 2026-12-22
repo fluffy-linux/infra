@@ -64,7 +64,10 @@ git -C /tmp/ctypes.sh fetch -q --depth 1 \
     https://github.com/fluffy-linux/ctypes.sh.git "$CTYPES_SH_COMMIT"
 git -C /tmp/ctypes.sh checkout -q FETCH_HEAD
 same_time /tmp/ctypes.sh
-(cd /tmp/ctypes.sh && ./configure && make && make install)
+# Made in Fluffy, configure names /sw/bash/bin/bash as its shell (its #!
+# and SHELL's default): the host's bash, by CONFIG_SHELL, as Fluffy's
+# recipes give theirs (config_shell).
+(cd /tmp/ctypes.sh && CONFIG_SHELL=/bin/bash /bin/bash ./configure && make && make install)
 ldconfig
 rm -rf /tmp/ctypes.sh
 
