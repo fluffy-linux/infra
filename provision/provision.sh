@@ -49,14 +49,20 @@ aarch64)
     ;;
 esac
 
-# ctypes.sh, which swctl loads (enable -f ctypes.so), from Fluffy's fork.
+# ctypes.sh, which swctl loads (enable -f ctypes.so), from Fluffy's fork:
+# its branch's last commit is the generated files a release tarball has,
+# so it builds from ./configure.  Every file at the commit's time, as in
+# GitHub's tarball of it (swbuild's sources): a checkout's own times would
+# have make take configure for older than configure.ac, and regenerate it.
+same_time() {
+    git -C "$1" ls-files -z | (cd "$1" && xargs -0 touch -h -d "@$(git log -1 --format=%ct)")
+}
 git init -q /tmp/ctypes.sh
 git -C /tmp/ctypes.sh fetch -q --depth 1 \
     https://github.com/fluffy-linux/ctypes.sh.git "$CTYPES_SH_COMMIT"
 git -C /tmp/ctypes.sh checkout -q FETCH_HEAD
-# In git, configure is a placeholder: regenerate it (its autogen.sh), with
-# the image's autotools.
-(cd /tmp/ctypes.sh && autoreconf -vif && ./configure && make && make install)
+same_time /tmp/ctypes.sh
+(cd /tmp/ctypes.sh && ./configure && make && make install)
 ldconfig
 rm -rf /tmp/ctypes.sh
 
@@ -65,14 +71,18 @@ rm -rf /tmp/ctypes.sh
 # mkfs.erofs, as swbuild's make_images makes every image (Ubuntu's 1.7 is
 # too old, and not the commit every runner must share for the images to
 # be reproducible), and CI reads an image with fsck.erofs --extract.
-# zstd only, as the recipe, against the host's libzstd.  In /usr/bin:
-# host-build phases' PATH is /usr/bin and /bin.
+# zstd only, as the recipe, against the host's libzstd, and with
+# multithreading, as the recipe: mkfs.erofs compresses on every core, the
+# image byte for byte the one a thread makes.  From ./configure: the
+# branch's last commit is the generated files.  In /usr/bin: host-build
+# phases' PATH is /usr/bin and /bin.
 git init -q /tmp/erofs-utils
 git -C /tmp/erofs-utils fetch -q --depth 1 \
     https://github.com/fluffy-linux/erofs-utils.git "$EROFS_UTILS_COMMIT"
 git -C /tmp/erofs-utils checkout -q FETCH_HEAD
-(cd /tmp/erofs-utils && ./autogen.sh && ./configure --prefix=/usr \
-    --with-libzstd --disable-lz4 --disable-lzma --without-zlib --without-libdeflate \
+same_time /tmp/erofs-utils
+(cd /tmp/erofs-utils && ./configure --prefix=/usr \
+    --with-libzstd --enable-multithreading --disable-lz4 --disable-lzma --without-zlib --without-libdeflate \
     --without-uuid --without-selinux --disable-fuse --without-xxhash --without-libcurl \
     --without-openssl --without-libxml2 --without-json_c \
     && make -j"$(nproc)" && make install)
