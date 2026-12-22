@@ -43,9 +43,11 @@ test("health: GET /healthz is ok, anything else not found", async () => {
   await r.close();
 });
 
-test("Origin: only https://try.libfluffy.so", async () => {
+test("Origin: only https://try.libfluffy.so and https://light.libfluffy.so", async () => {
   const r = await relay();
   assert.equal(await upgrade(r.port, { Origin: ORIGIN, "Fly-Client-IP": "198.51.100.1" }), 101);
+  assert.equal(await upgrade(r.port, { Origin: "https://light.libfluffy.so", "Fly-Client-IP": "198.51.100.1" }), 101);
+  assert.equal(await upgrade(r.port, { Origin: "https://light.libfluffy.so.evil.example", "Fly-Client-IP": "198.51.100.1" }), 403);
   assert.equal(await upgrade(r.port, { Origin: "https://evil.example", "Fly-Client-IP": "198.51.100.1" }), 403);
   assert.equal(await upgrade(r.port, { Origin: "http://try.libfluffy.so", "Fly-Client-IP": "198.51.100.1" }), 403);
   assert.equal(await upgrade(r.port, { Origin: "https://try.libfluffy.so.evil.example", "Fly-Client-IP": "198.51.100.1" }), 403);

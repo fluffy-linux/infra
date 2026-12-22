@@ -48,8 +48,8 @@ local password store, and its state from a store of its own (below).
     `mirror-app.auto.tfvars.json` (below).
 
 - `relay/`: the Wisp relay that carries the network of Fluffy's page at
-  https://try.libfluffy.so, on Fly.io (below, "The relay"), deployed by
-  `scripts/relay-deploy`.
+  https://try.libfluffy.so and https://light.libfluffy.so, on Fly.io (below,
+  "The relay"), deployed by `scripts/relay-deploy`.
 
 Nothing persists on the agents. swctl fetches unchanged recipes' images
 from the binary cache, the public package `ghcr.io/fluffy-linux/sw`, and
@@ -169,7 +169,7 @@ official image, pinned by digest (`relay/Dockerfile`), on one Fly machine
 (`relay/fly.toml`).
 
 The policy, each rule's reason in `wisp-relay.mjs`: the WebSocket's Origin
-`https://try.libfluffy.so`; TCP to port 443 of `ghcr.io` and
+`https://try.libfluffy.so` or `https://light.libfluffy.so`; TCP to port 443 of `ghcr.io` and
 `pkg-containers.githubusercontent.com` alone (what `swctl upgrade` needs),
 by name, never an address; every address the name resolves to public
 unicast, IPv4 and IPv6, checked by the relay, which connects to the

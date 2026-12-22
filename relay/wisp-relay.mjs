@@ -1,5 +1,6 @@
 // The relay (the user, 2026-12-16: "Fly.io it is then"): Fluffy's page at
-// https://try.libfluffy.so runs a machine in the browser whose network is
+// https://try.libfluffy.so (and the light lane's, https://light.libfluffy.so)
+// runs a machine in the browser whose network is
 // the Unkernel SDK's user-mode stack; a browser has no sockets, so the
 // stack hands each of the guest's TCP connections to this server, over
 // one WebSocket, in the Wisp v1 protocol (the SDK's js/core/net-wisp.ts
@@ -8,9 +9,11 @@
 // the page, is the policy, since anyone can speak Wisp to it directly.
 //
 // The policy (the user's, 2026-12-16), each rule with its reason:
-//   - The WebSocket's Origin is https://try.libfluffy.so: a browser sets
-//     it and a page can't forge it, so no other site's page can use the
-//     relay.  (A script outside a browser can send any Origin: the rules
+//   - The WebSocket's Origin is one of Fluffy's pages,
+//     https://try.libfluffy.so or https://light.libfluffy.so (the light
+//     lane's, 2026-12-21): a browser sets it and a page can't forge it,
+//     so no other site's page can use the relay.  Both share the caps
+//     below: one relay, one budget.  (A script outside a browser can send any Origin: the rules
 //     below are what hold against it.)
 //   - TCP only, to port 443 only, of the exact host names ghcr.io and
 //     pkg-containers.githubusercontent.com: what `swctl upgrade` measured
@@ -57,7 +60,7 @@ import { accept, refuse } from "./websocket.mjs";
 const KiB = 1024, MiB = 1024 * KiB, GiB = 1024 * MiB;
 
 export const POLICY = {
-  origin: "https://try.libfluffy.so",
+  origins: ["https://try.libfluffy.so", "https://light.libfluffy.so"],
   hosts: ["ghcr.io", "pkg-containers.githubusercontent.com"],
   port: 443,
   streams: 32,                 // open streams per WebSocket
@@ -243,7 +246,7 @@ export function createRelay(opts = {}) {
     const origin = req.headers.origin ?? "";
     let why = null, status;
     if (req.url !== "/") [why, status] = [`path ${shown(req.url)}`, [404, "Not Found"]];
-    else if (origin !== policy.origin) [why, status] = [`origin ${shown(origin)}`, [403, "Forbidden"]];
+    else if (!policy.origins.includes(origin)) [why, status] = [`origin ${shown(origin)}`, [403, "Forbidden"]];
     else if (budget.total() >= policy.relayDay) [why, status] = ["the relay's day is spent", [503, "Service Unavailable"]];
     else if (budget.client(key) >= policy.clientDay) [why, status] = ["its day is spent", [429, "Too Many Requests"]];
     else if ((perClient.get(key) ?? 0) >= policy.clientSockets) [why, status] = [`${policy.clientSockets} WebSockets open`, [429, "Too Many Requests"]];
