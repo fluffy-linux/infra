@@ -10,15 +10,16 @@
 #   points, recreated malformed tags, translation release tags) are pins
 #   that recipes and submodules depend on; a tag upstream moves is kept as
 #   ours and reported by the sync.
-# - fluffy/** branches (the forks' own work): never deleted, never
-#   force-pushed, by anyone (user, 2026-11-28: no bypass for now).  A
-#   deliberate rewrite, such as the 2026-11-28 identity change, means
-#   changing this file first.
+# - fluffy/** branches (the forks' own work): never deleted, by anyone;
+#   force-pushed only by a repository admin, so never by the mirror sync,
+#   whose App is none (user, 2026-12-23: "We can force push but our mirror
+#   tool cannot", "because we are too young to live with bad history").  A
+#   commit that fluffy's main pins is not for rewriting: its builds fetch it.
 # - fluffy's and infra's working branches, and light's pages: never
 #   deleted; force-pushed only by an organization admin.
 #
-# Nobody bypasses the tag and fluffy/** rules, an admin included; lifting
-# one is a change here, applied.
+# Nobody bypasses the tag rule and the deletion rules, an admin included;
+# lifting one is a change here, applied.
 
 # "disabled" turns every ruleset here off without deleting it, for a
 # deliberate rewrite of history (the 2026-11-29 signing pass):
@@ -62,7 +63,7 @@ resource "github_repository_ruleset" "tags" {
 resource "github_repository_ruleset" "fluffy_branches" {
   for_each    = var.repos
   repository  = github_repository.fork[each.key].name
-  name        = "fluffy/**: never deleted or force-pushed"
+  name        = "fluffy/**: never deleted"
   target      = "branch"
   enforcement = var.rulesets_enforcement
 
@@ -74,7 +75,32 @@ resource "github_repository_ruleset" "fluffy_branches" {
   }
 
   rules {
-    deletion         = true
+    deletion = true
+  }
+}
+
+resource "github_repository_ruleset" "fluffy_branches_history" {
+  for_each    = var.repos
+  repository  = github_repository.fork[each.key].name
+  name        = "fluffy/**: force-pushed by admins only"
+  target      = "branch"
+  enforcement = var.rulesets_enforcement
+
+  conditions {
+    ref_name {
+      include = ["refs/heads/fluffy/**"]
+      exclude = []
+    }
+  }
+
+  # The repository role, as own_branches_history's (its comment says why).
+  bypass_actors {
+    actor_id    = 5
+    actor_type  = "RepositoryRole"
+    bypass_mode = "always"
+  }
+
+  rules {
     non_fast_forward = true
   }
 }

@@ -30,11 +30,11 @@ local password store, and its state from a store of its own (below).
     A new fork: add it to `repos.auto.tfvars.json`, apply, then
     `scripts/mkmirror.sh`;
   - rulesets (`rulesets.tf`), the same on every repository: tags are never
-    moved or deleted, `fluffy/**` branches never deleted or force-pushed,
-    fluffy's and this repository's working branches never deleted and
-    force-pushed only by organization admins.  For a deliberate rewrite of
-    history: `scripts/tf apply -var rulesets_enforcement=disabled`, then
-    apply again without it;
+    moved or deleted; `fluffy/**` branches, fluffy's and this repository's
+    working branches never deleted, and force-pushed only by repository
+    admins, so not by the mirror sync.  To lift the rest for a deliberate
+    rewrite of history: `scripts/tf apply -var
+    rulesets_enforcement=disabled`, then apply again without it;
   - Buildkite (`buildkite.tf`): the cluster; the queues `mufasa` (the
     cluster's default, empty), `gha`, `gha-promote` and `mirror`; the
     pipelines `fluffy`, `mirror` and `gc` (the binary cache's
