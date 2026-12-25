@@ -348,14 +348,20 @@ resource "buildkite_pipeline" "gc" {
   }
 }
 
-# Weekly, early on Sunday (UTC), when no one is pushing.
-resource "buildkite_pipeline_schedule" "gc_weekly" {
+# Daily, early in the morning (UTC), when no one is pushing: a run deletes
+# 3,600 versions at most, and CI makes some 20,000 a week.
+resource "buildkite_pipeline_schedule" "gc" {
   pipeline_id = buildkite_pipeline.gc.id
-  label       = "Weekly"
-  cronline    = "17 9 * * 0"
+  label       = "Daily"
+  cronline    = "17 9 * * *"
   branch      = "main"
   commit      = "HEAD"
   enabled     = true
+}
+
+moved {
+  from = buildkite_pipeline_schedule.gc_weekly
+  to   = buildkite_pipeline_schedule.gc
 }
 
 # fluffy-half, renamed fluffy-phase: the same pipeline.

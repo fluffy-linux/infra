@@ -38,8 +38,8 @@ local password store, and its state from a store of its own (below).
   - Buildkite (`buildkite.tf`): the cluster; the queues `mufasa` (the
     cluster's default, empty), `gha`, `gha-promote` and `mirror`; the
     pipelines `fluffy`, `mirror` and `gc` (the binary cache's
-    garbage collector); and the mirror's daily and the garbage collector's
-    weekly schedules. Agent tokens aren't managed here, so their values
+    garbage collector); and the mirror's and the garbage collector's
+    daily schedules. Agent tokens aren't managed here, so their values
     never enter Terraform's state; they are the fluffy repository's
     Actions secrets;
   - the mirror App's installation (`mirror-app.tf`): the repositories the
