@@ -6,6 +6,14 @@ export DEBIAN_FRONTEND=noninteractive
 # shellcheck source=versions
 source "$(dirname "$0")/versions"
 
+# Tests make user namespaces (glibc's, in a root of their own; bubblewrap's).
+# GitHub's machines are of two kinds: on those in Amazon's cloud Ubuntu's
+# restriction of them is on, on the others it is off.
+if test -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+then
+    sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+fi
+
 apt-get update
 
 # Host tools.  LFS's host requirements (bash, binutils, bison, coreutils,
