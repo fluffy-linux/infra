@@ -7,8 +7,8 @@ export DEBIAN_FRONTEND=noninteractive
 source "$(dirname "$0")/versions"
 
 # Tests make user namespaces (glibc's, in a root of their own; bubblewrap's).
-# GitHub's machines are of two kinds: on those in Amazon's cloud Ubuntu's
-# restriction of them is on, on the others it is off.
+# Ubuntu grants one to any program, but no rights in it (AppArmor), so that
+# such a test fails where it would run, or be skipped with none.
 if test -e /proc/sys/kernel/apparmor_restrict_unprivileged_userns
 then
     sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
