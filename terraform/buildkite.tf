@@ -78,7 +78,10 @@ resource "buildkite_cluster_queue" "mirror" {
 }
 
 # CI: every push to main (and pull requests) runs the commit's build
-# (.buildkite/pipeline.yml): each architecture's phases, then the join.
+# (.buildkite/pipeline.yml): each architecture's phases, then the join;
+# and every push to wasm64, the branch that replaces arm64's worlds by
+# WebAssembly's (the user, 2026-12-26: "Let's replace arm64 if we can"),
+# until it is main's.
 resource "buildkite_pipeline" "fluffy" {
   name                 = "fluffy"
   slug                 = "fluffy"
@@ -86,7 +89,7 @@ resource "buildkite_pipeline" "fluffy" {
   repository           = "https://github.com/fluffy-linux/fluffy.git"
   cluster_id           = buildkite_cluster.default.id
   default_branch       = "main"
-  branch_configuration = "main"
+  branch_configuration = "main wasm64"
   visibility           = "PUBLIC"
   allow_rebuilds       = true
   # The upload runs where the pipeline's steps do (.buildkite/pipeline.yml's
@@ -166,7 +169,7 @@ resource "buildkite_pipeline" "phase" {
   repository           = "https://github.com/fluffy-linux/fluffy.git"
   cluster_id           = buildkite_cluster.default.id
   default_branch       = "main"
-  branch_configuration = "main"
+  branch_configuration = "main wasm64"
   visibility           = "PUBLIC"
   allow_rebuilds       = true
   steps = chomp(<<-EOT

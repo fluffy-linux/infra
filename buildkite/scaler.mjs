@@ -17,6 +17,8 @@
 // The rule, from the builds Buildkite has scheduled or running (or
 // failing: running still, with a job failed):
 //   a build of fluffy or fluffy-phase on main   gha 10, gha-arm64 10
+//   else one on another branch (wasm64, which
+//   builds nothing on arm64)                    gha 20
 //   else a gc build                             gha 4
 //   else a mirror build                         mirror 4
 //   else an images build                        gha-arm64 1
@@ -82,6 +84,7 @@ const builds = (await call(
   `Bearer ${bk}`)).filter((b) => b.pipeline.slug !== "scaler" && !(EVENT === "end" && b.id === FROM));
 const active = (slugs, branch) => builds.some((b) => slugs.includes(b.pipeline.slug) && (!branch || b.branch === branch));
 const want = active(["fluffy", "fluffy-phase"], "main") ? { gha: 10, "gha-arm64": 10 }
+  : active(["fluffy", "fluffy-phase"]) ? { gha: 20 }
   : active(["gc"]) ? { gha: 4 }
   : active(["mirror"]) ? { mirror: 4 }
   : active(["images"]) ? { "gha-arm64": 1 }
