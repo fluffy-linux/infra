@@ -44,21 +44,8 @@ apt-get -y install --no-install-recommends \
 
 # QEMU, for the steps that boot a Fluffy disk image (the fluffy
 # repository's boot-test.sh), and what makes the disk: sgdisk (gdisk) and
-# mkfs.btrfs (btrfs-progs).  x86_64 boots by BIOS (QEMU's SeaBIOS);
-# aarch64 by UEFI, with EDK II's firmware for QEMU's virt machine
-# (qemu-efi-aarch64) and an EFI system partition (dosfstools' mkfs.vfat).
-case "$(uname -m)" in
-x86_64)
-    apt-get -y install --no-install-recommends qemu-system-x86 gdisk btrfs-progs
-    ;;
-aarch64)
-    apt-get -y install --no-install-recommends qemu-system-arm qemu-efi-aarch64 gdisk btrfs-progs dosfstools
-    ;;
-*)
-    echo "provision: no QEMU for $(uname -m)" >&2
-    exit 1
-    ;;
-esac
+# mkfs.btrfs (btrfs-progs), which makes the browser's disk too.
+apt-get -y install --no-install-recommends qemu-system-x86 gdisk btrfs-progs
 
 # ctypes.sh, which swctl loads (enable -f ctypes.so), from Fluffy's fork:
 # its branch's last commit is the generated files a release tarball has,
@@ -81,13 +68,11 @@ ldconfig
 rm -rf /tmp/ctypes.sh
 
 # ORAS, which swctl publishes the binary cache's images with (pinned
-# release, the machine's architecture's build, checked against its
-# published checksum; mirrored as fluffy-linux/oras).
-arch="$(dpkg --print-architecture)"
-oras_sha256="ORAS_SHA256_$arch"
+# release, checked against its published checksum; mirrored as
+# fluffy-linux/oras).
 curl -fsSL -o /tmp/oras.tar.gz \
-    "https://github.com/oras-project/oras/releases/download/v$ORAS_VERSION/oras_${ORAS_VERSION}_linux_$arch.tar.gz"
-echo "${!oras_sha256:?no ORAS sha256 for $arch}  /tmp/oras.tar.gz" | sha256sum -c -
+    "https://github.com/oras-project/oras/releases/download/v$ORAS_VERSION/oras_${ORAS_VERSION}_linux_amd64.tar.gz"
+echo "$ORAS_SHA256  /tmp/oras.tar.gz" | sha256sum -c -
 tar -xzf /tmp/oras.tar.gz -C /usr/local/bin oras
 rm -f /tmp/oras.tar.gz
 oras version

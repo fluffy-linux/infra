@@ -16,12 +16,10 @@
 //
 // The rule, from the builds Buildkite has scheduled or running (or
 // failing: running still, with a job failed):
-//   a build of fluffy or fluffy-phase on main   gha 10, gha-arm64 10
-//   else one on another branch (wasm64, which
-//   builds nothing on arm64)                    gha 20
+//   a build of fluffy or fluffy-phase           gha 20
 //   else a gc build                             gha 4
 //   else a mirror build                         mirror 4
-//   else an images build                        gha-arm64 1
+//   else an images build                        gha 1
 //   else                                        nothing
 // For each queue it starts as many agent runs of the fluffy repo's
 // .github/workflows/buildkite-agent.yml as it wants beyond those queued
@@ -82,12 +80,11 @@ async function call(url, auth, method = "GET", body) {
 const builds = (await call(
   `https://api.buildkite.com/v2/organizations/${ORG}/builds?state[]=scheduled&state[]=running&state[]=failing&per_page=100`,
   `Bearer ${bk}`)).filter((b) => b.pipeline.slug !== "scaler" && !(EVENT === "end" && b.id === FROM));
-const active = (slugs, branch) => builds.some((b) => slugs.includes(b.pipeline.slug) && (!branch || b.branch === branch));
-const want = active(["fluffy", "fluffy-phase"], "main") ? { gha: 10, "gha-arm64": 10 }
-  : active(["fluffy", "fluffy-phase"]) ? { gha: 20 }
+const active = (slugs) => builds.some((b) => slugs.includes(b.pipeline.slug));
+const want = active(["fluffy", "fluffy-phase"]) ? { gha: 20 }
   : active(["gc"]) ? { gha: 4 }
   : active(["mirror"]) ? { mirror: 4 }
-  : active(["images"]) ? { "gha-arm64": 1 }
+  : active(["images"]) ? { gha: 1 }
   : {};
 console.log(`${EVENT}; builds: ${builds.map((b) => `${b.pipeline.slug}#${b.number} ${b.branch} ${b.state}`).join(", ") || "none"}`);
 const work = Object.keys(want).length > 0;

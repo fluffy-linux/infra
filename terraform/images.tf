@@ -4,12 +4,11 @@
 # already do. Publish with their official client ... Put it on a
 # buildkite cron, same scaler"): the images pipeline, whose steps are the
 # fluffy repo's .buildkite/images.yml (the seed made from the signed world
-# main.unkernel by ci/unkernel-seed, booted, then uploaded to the dataset
+# main.wasm64 by ci/unkernel-seed, booted, then uploaded to the dataset
 # fluffy-linux/images, huggingface.tf: the seed and its data disk's
-# template first, seed.json last).  On an aarch64 runner (the boot test
-# runs Fluffy's own aarch64 node); its runner comes from the scaler, as
+# template first, seed.json last).  Its runner comes from the scaler, as
 # mirror's and gc's do (../buildkite/scaler.mjs: an images build wants one
-# gha-arm64 runner).  A page loaded once stays on its seed (the page pins
+# gha runner).  A page loaded once stays on its seed (the page pins
 # it by the dataset's commit), so a new seed each week tears no one's
 # disk.
 
@@ -43,7 +42,7 @@ resource "buildkite_pipeline" "images" {
       - label: ":pipeline: images"
         command: "buildkite-agent pipeline upload .buildkite/images.yml"
         agents:
-          queue: "gha-arm64"
+          queue: "gha"
   EOT
   )
   provider_settings = {
@@ -66,7 +65,7 @@ resource "buildkite_pipeline_schedule" "images_weekly" {
   enabled     = true
 }
 
-# Only the images pipeline's jobs on the gha-arm64 queue read it.
+# Only the images pipeline's jobs on the gha queue read it.
 resource "buildkite_cluster_secret" "hf_images_token" {
   cluster_id       = buildkite_cluster.default.uuid
   key              = "HF_IMAGES_TOKEN"
@@ -74,7 +73,7 @@ resource "buildkite_cluster_secret" "hf_images_token" {
   value_wo         = var.hf_images_token
   value_wo_version = var.hf_images_token_version
   policy = yamlencode([{
-    cluster_queue_id = buildkite_cluster_queue.gha_arm64.uuid
+    cluster_queue_id = buildkite_cluster_queue.gha.uuid
     pipeline_id      = buildkite_pipeline.images.uuid
   }])
 }

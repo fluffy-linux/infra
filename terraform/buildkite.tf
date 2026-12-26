@@ -45,28 +45,6 @@ resource "buildkite_cluster_queue" "gha_promote" {
   use_github_app_token = true
 }
 
-# aarch64's half of every CI build (the fluffy repo's .buildkite/pipeline.yml,
-# FLUFFY_CI_QUEUE_aarch64), on GitHub's arm64 runners (the workflow's agent
-# job on ubuntu-24.04-arm): its recipe checksums are aarch64's, so it is
-# built there.
-resource "buildkite_cluster_queue" "gha_arm64" {
-  cluster_id           = buildkite_cluster.default.id
-  key                  = "gha-arm64"
-  description          = "GitHub-hosted arm64 runners, aarch64's CI jobs"
-  retry_agent_affinity = "prefer-warmest"
-  use_github_app_token = true
-}
-
-# aarch64's promote steps, as gha-promote is x86_64's: the signing key on
-# an arm64 runner that runs nothing else.
-resource "buildkite_cluster_queue" "gha_arm64_promote" {
-  cluster_id           = buildkite_cluster.default.id
-  key                  = "gha-arm64-promote"
-  description          = "GitHub-hosted arm64 runners for aarch64's promote steps, which sign world manifests"
-  retry_agent_affinity = "prefer-warmest"
-  use_github_app_token = true
-}
-
 # The mirror sync's queue (mirror/): its agents will be GitHub-hosted
 # runners, like promote's, holding the mirror App's key.
 resource "buildkite_cluster_queue" "mirror" {
@@ -78,10 +56,7 @@ resource "buildkite_cluster_queue" "mirror" {
 }
 
 # CI: every push to main (and pull requests) runs the commit's build
-# (.buildkite/pipeline.yml): each architecture's phases, then the join;
-# and every push to wasm64, the branch that replaces arm64's worlds by
-# WebAssembly's (the user, 2026-12-26: "Let's replace arm64 if we can"),
-# until it is main's.
+# (.buildkite/pipeline.yml): x86_64's phases, wasm64's by it, the join.
 resource "buildkite_pipeline" "fluffy" {
   name                 = "fluffy"
   slug                 = "fluffy"
@@ -89,7 +64,7 @@ resource "buildkite_pipeline" "fluffy" {
   repository           = "https://github.com/fluffy-linux/fluffy.git"
   cluster_id           = buildkite_cluster.default.id
   default_branch       = "main"
-  branch_configuration = "main wasm64"
+  branch_configuration = "main"
   visibility           = "PUBLIC"
   allow_rebuilds       = true
   # The upload runs where the pipeline's steps do (.buildkite/pipeline.yml's
@@ -169,7 +144,7 @@ resource "buildkite_pipeline" "phase" {
   repository           = "https://github.com/fluffy-linux/fluffy.git"
   cluster_id           = buildkite_cluster.default.id
   default_branch       = "main"
-  branch_configuration = "main wasm64"
+  branch_configuration = "main"
   visibility           = "PUBLIC"
   allow_rebuilds       = true
   steps = chomp(<<-EOT
