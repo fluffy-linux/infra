@@ -77,6 +77,9 @@ resource "github_repository" "own" {
     # its own, "cleaner to use", so it installs as an app of its own):
     # its branch pages is fluffy's, with its own CNAME (pages.tf).
     light = "Fluffy Linux Light in the browser: fluffy's branch pages at light.libfluffy.so"
+    # The linker of wasm64's programs, ours: Rust, its crates vendored, so a
+    # repository, as the forks of other Rust programs have theirs.
+    wasm64-ld = "The linker of Fluffy's programs compiled to WebAssembly"
   }
   name        = each.key
   description = each.value
