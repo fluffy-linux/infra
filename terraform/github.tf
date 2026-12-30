@@ -1,8 +1,9 @@
-# The fluffy-linux forks: which exist, their description and their
-# upstream property, from var.repos (repos.auto.tfvars.json).  The git side
-# (the mirror, branches, tags, the default branch fluffy/<tag>, the
-# release tarball) stays scripts/mkmirror.sh's.  A new fork: add it to
-# repos.auto.tfvars.json and apply, then run scripts/mkmirror.sh.
+# The fluffy-linux forks: which exist (repos.auto.tfvars.json).  Where each
+# comes from is in the fluffy repository, mirror/remotes, which its mirror
+# sync reads; a fork that only one of the two lists has fails its sync.
+# The git side (the mirror, branches, tags, the default branch
+# fluffy/<tag>) is mirror/mkmirror's there.  A new fork: its name here,
+# apply; its section there; then mirror/mkmirror.
 #
 # Two guards against losing a repository: prevent_destroy (a plan that
 # would destroy one fails) and archive_on_destroy (a destroy would archive,
@@ -12,26 +13,14 @@
 # destroy = false.
 
 variable "repos" {
-  description = <<-EOT
-    Every fluffy-linux fork, by repository name: upstream, its git
-    upstream (becomes the upstream property, which the mirror sync
-    follows), or source, where an import that isn't git comes from
-    (Fossil, release tarballs, the Translation Project).
-  EOT
-  type = map(object({
-    upstream = optional(string)
-    source   = optional(string)
-  }))
-  validation {
-    condition     = alltrue([for r in var.repos : (r.upstream == null) != (r.source == null)])
-    error_message = "Each repo needs exactly one of upstream or source."
-  }
+  description = "Every fluffy-linux fork, by repository name."
+  type        = set(string)
 }
 
 resource "github_repository" "fork" {
   for_each    = var.repos
   name        = each.key
-  description = "Modified version of ${coalesce(each.value.upstream, each.value.source)}"
+  description = "${each.key}, modified for Fluffy Linux"
   visibility  = "public"
 
   has_issues        = false
@@ -47,12 +36,16 @@ resource "github_repository" "fork" {
   }
 }
 
-resource "github_repository_custom_property" "upstream" {
-  for_each       = { for name, r in var.repos : name => r if r.upstream != null }
-  repository     = github_repository.fork[each.key].name
-  property_name  = "upstream"
-  property_type  = "url"
-  property_value = [each.value.upstream]
+# Where each fork comes from was the organization's custom property
+# "upstream" until 2026-12-30 (now mirror/remotes).  Forgotten, not
+# destroyed: deleting the property itself, in the organization's settings,
+# takes all its values along.
+removed {
+  from = github_repository_custom_property.upstream
+
+  lifecycle {
+    destroy = false
+  }
 }
 
 # The own repositories' GitHub Pages, by repository: its domain.  fluffy's,

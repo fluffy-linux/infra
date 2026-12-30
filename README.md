@@ -21,9 +21,9 @@ local password store, and its state from a store of its own (below).
   host-build tools, `/sw/bash`, ctypes.sh, ORAS and the Buildkite agent
   package), at the versions in `versions`.
 - `terraform/`:
-  - GitHub (`github.tf`): every fork (`repos.auto.tfvars.json`: its git
-    upstream or, for imports that aren't git, its source), with its
-    description, settings and `upstream` property; the organization's own
+  - GitHub (`github.tf`): every fork (`repos.auto.tfvars.json`: its name;
+    where it comes from is `mirror/remotes` in the fluffy repository), with
+    its description and settings; the organization's own
     repositories, fluffy and this one, and `infra-state` (private: the
     encrypted state, below); and Actions, on only in fluffy, for its own
     workflows. Pull requests are off everywhere too (`has_pull_requests`).
