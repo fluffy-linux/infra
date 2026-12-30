@@ -35,7 +35,7 @@ variable "rulesets_enforcement" {
 
 locals {
   every_repo = merge(
-    { for name, _ in var.repos : name => github_repository.fork[name].name },
+    { for name, _ in local.repos : name => github_repository.fork[name].name },
     { for name, _ in github_repository.own : name => github_repository.own[name].name },
   )
 }
@@ -61,7 +61,7 @@ resource "github_repository_ruleset" "tags" {
 }
 
 resource "github_repository_ruleset" "fluffy_branches" {
-  for_each    = var.repos
+  for_each    = local.repos
   repository  = github_repository.fork[each.key].name
   name        = "fluffy/**: never deleted"
   target      = "branch"
@@ -80,7 +80,7 @@ resource "github_repository_ruleset" "fluffy_branches" {
 }
 
 resource "github_repository_ruleset" "fluffy_branches_history" {
-  for_each    = var.repos
+  for_each    = local.repos
   repository  = github_repository.fork[each.key].name
   name        = "fluffy/**: force-pushed by admins only"
   target      = "branch"

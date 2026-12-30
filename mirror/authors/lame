@@ -1,0 +1,39 @@
+# LAME's logins: git's mailmap format.  The names are those its page
+# "LAME Developers" has for the same work (doc/html/contributors.html), the
+# addresses SourceForge's for the login, or their own where LAME has it.
+# A login that page doesn't settle keeps its name; 208 commits have none.
+The LAME project <noauthor@981c7233-bbb0-e711-95a9-001517a2e1a4> <(no author)>
+Albert Faber <afaber@users.sourceforge.net> <afaber>
+Alexander Leidinger <Alexander@Leidinger.net> <aleidinger>
+Darin Morrison <dibrom@users.sourceforge.net> <dibrom>
+Dominique Duvivier <domd@users.sourceforge.net> <domd>
+Don Melton <gramps@users.sourceforge.net> <gramps>
+Frank Klemm <pfk@users.sourceforge.net> <pfk>
+Gabriel Bouvigne <bouvigne@users.sourceforge.net> <bouvigne>
+Guillaume Lessard <glessard@users.sourceforge.net> <glessard>
+John Dahlstrom <jd-@users.sourceforge.net> <jd->
+Kyle VanderBeek <kylev@kylev.com> <kylev>
+Mark Taylor <markt@users.sourceforge.net> <markt>
+Naoki Shibata <shibatch@users.sourceforge.net> <shibatch>
+Peter Gubanov <pgubanov@users.sourceforge.net> <pgubanov>
+Robert Hegemann <robert@users.sourceforge.net> <robert>
+Roberto Amorim <rjamorim@users.sourceforge.net> <rjamorim>
+Rogério Brito <rbrito@users.sourceforge.net> <rbrito>
+Steve Lhomme <robux4@users.sourceforge.net> <robux4>
+Takehiro Tominaga <takehiro@users.sourceforge.net> <takehiro>
+audiofileeng <audiofileeng@users.sourceforge.net> <audiofileeng>
+cisc <cisc@users.sourceforge.net> <cisc>
+florian <florian@users.sourceforge.net> <florian>
+ivanski <ivanski@users.sourceforge.net> <ivanski>
+jaz001 <jaz001@users.sourceforge.net> <jaz001>
+jwflynn1 <jwflynn1@users.sourceforge.net> <jwflynn1>
+kzmi <kzmi@users.sourceforge.net> <kzmi>
+myers_carpenter <myers_carpenter@users.sourceforge.net> <myers_carpenter>
+olcios <olcios@users.sourceforge.net> <olcios>
+potsticker <potsticker@users.sourceforge.net> <potsticker>
+roelvdb <roelvdb@users.sourceforge.net> <roelvdb>
+root <root@users.sourceforge.net> <root>
+sbellon <sbellon@users.sourceforge.net> <sbellon>
+uid32249 <uid32249@users.sourceforge.net> <uid32249>
+viral <viral@users.sourceforge.net> <viral>
+vitaly-ivanov <vitaly-ivanov@users.sourceforge.net> <vitaly-ivanov>

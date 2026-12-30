@@ -1,0 +1,26 @@
+# Info-ZIP's zip.  Its last release is of 2008.  Older ones than 2.3 exist,
+# at SourceForge, and are left out.
+
+[releases]
+	done = true
+
+[release "2.3"]
+	# The project gave up its address "because of too much spam" (README).
+	author = Info-ZIP <>
+	url = https://src.fedoraproject.org/repo/pkgs/zip/zip23.tar.gz/5206a99541f3b0ab90f1baa167392c4f/zip23.tar.gz
+	sha256 = aa8aa89b41f1f0983d044966a42d95df4ceeecef3fa888adb9d38ede4dd3e649
+	also = Debian
+
+[release "2.31"]
+	url = https://src.fedoraproject.org/repo/pkgs/zip/zip231.tar.gz/6bfc076664416251d7624ab3538d1cb9/zip231.tar.gz
+	sha256 = 2d21c0ed60346bcaa47ff0c3369219602dca1733b83ec503e9e8108dc119f719
+	also = Debian
+
+[release "2.32"]
+	url = https://snapshot.debian.org/file/5bc562bf95d9aee0cb6625e6038898e1f191a4aa
+	sha256 = d0d3743f732a9baa162f80d0c4567b9c545b41a3385825042113810f2a56eb2f
+
+[release "3.0"]
+	url = https://downloads.sourceforge.net/project/infozip/Zip%203.x%20%28latest%29/3.0/zip30.tar.gz
+	sha256 = f0e8bb1f9b7eb0b01285495a2699df3a4b766784c1765a8f1aeedf63c0806369
+	also = Debian, Fedora

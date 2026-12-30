@@ -1,0 +1,9 @@
+# Links, the browser for the terminal and with graphics (Twibright Labs').
+# Its server has every release from 2.0 on; its author is the first its
+# AUTHORS names, and most of its ChangeLog's entries' own.
+
+[versionsort]
+	suffix = pre
+
+[release "2.0"]
+	author = Mikulas Patocka <mikulas@artax.karlin.mff.cuni.cz>

@@ -1,25 +1,27 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Without <tag> the repository is only mirrored and forked, with no
-# fluffy/<tag> branch: for a submodule's repository, whose commits the
-# package's own gitlinks pin.
+# A new fork, or a new branch of one, from this computer:
+#
+#   mirror/mkmirror NAME [TAG]
+#
+# NAME's section in mirror/remotes says where it comes from.  A git
+# repository is mirrored from there; one that is something else (release
+# tarballs, Subversion) is imported first by its nightly sync (mirror/mirror
+# sync), which can take an hour or more, once.  Then the branch fluffy/TAG
+# is made at TAG.  Without TAG there is none: for a submodule's repository,
+# whose commits the package's own gitlinks pin.
+#
+# The repository on GitHub exists already: scripts/tf apply makes one for
+# each section of mirror/remotes.
 if [[ $# -lt 1 || $# -gt 2 || -z "$1" || ( $# -eq 2 && -z "$2" ) ]]; then
-    echo "Usage: $0 <origin-repo-url> [<tag>]" >&2
+    echo "Usage: $0 NAME [TAG]" >&2
     exit 1
 fi
 
-ORIGIN_URL="$1"
+REPO="$1"
 TAG="${2:-}"
-
-# Derive repository name (e.g., https://github.com/gavinhoward/bc.git -> bc),
-# unless REPO=<name> names it (https://github.com/gost-engine/engine is
-# REPO=gost-engine, since "engine" alone says nothing).
-REPO="${REPO:-$(basename "${ORIGIN_URL%/}" .git)}"
-if [[ -z "$REPO" || "$REPO" == "." || "$REPO" == "/" ]]; then
-    echo "Error: Could not derive repository name from URL: $ORIGIN_URL" >&2
-    exit 1
-fi
+HERE="$(cd "$(dirname "$0")" && pwd)"
 
 BASE_DIR="$HOME/Source/github.com/fluffy-linux"
 MIRROR_DIR="$BASE_DIR/${REPO}.git"
@@ -27,6 +29,20 @@ WORK_DIR="$BASE_DIR/${REPO}"
 FLUFFY_REPO="fluffy-linux/${REPO}"
 FLUFFY_URL="https://github.com/${FLUFFY_REPO}.git"
 FLUFFY_BRANCH="fluffy/${TAG}"
+
+if ! gh repo view "$FLUFFY_REPO" >/dev/null 2>&1; then
+    echo "Error: $FLUFFY_REPO doesn't exist: give $REPO a section in mirror/remotes," >&2
+    echo "       run scripts/tf apply, then this again." >&2
+    exit 1
+fi
+if ! ORIGIN_URL="$(git config -f "$HERE/remotes" --get "remote.$REPO.url")"; then
+    # Not git: imported into the fork, which is what is mirrored here.
+    TOKEN_FILE="$(mktemp -p "${XDG_RUNTIME_DIR:?}")"
+    trap 'rm -f "$TOKEN_FILE"' EXIT
+    gh auth token > "$TOKEN_FILE"
+    FLUFFY_MIRROR_TOKEN_FILE="$TOKEN_FILE" "$HERE/mirror" sync "$REPO"
+    ORIGIN_URL="$FLUFFY_URL"
+fi
 
 mkdir -p "$BASE_DIR"
 
@@ -91,32 +107,20 @@ else
     echo "==> No malformed tag objects found."
 fi
 
-# 4. The GitHub repository, its settings and its upstream property are
-#    Terraform's (infra/terraform/github.tf, from repos.auto.tfvars.json,
-#    as the fluffy-infra App, which may set the property; a user's token
-#    can't), pull requests off included.
-#    So the repository must exist before anything is pushed to it.
-if ! gh repo view "$FLUFFY_REPO" >/dev/null 2>&1; then
-    echo "Error: $FLUFFY_REPO doesn't exist: add $REPO to infra/terraform/repos.auto.tfvars.json" >&2
-    echo "       (its upstream: $ORIGIN_URL), run infra/scripts/tf apply," >&2
-    echo "       then run this again." >&2
-    exit 1
-fi
-
-# 5. Add or update remote "fluffy" in the mirror repo
+# 4. Add or update remote "fluffy" in the mirror repo
 if git -C "$MIRROR_DIR" remote get-url fluffy >/dev/null 2>&1; then
     git -C "$MIRROR_DIR" remote set-url fluffy "$FLUFFY_URL"
 else
     git -C "$MIRROR_DIR" remote add fluffy "$FLUFFY_URL"
 fi
 
-# 6. Push all branches and tags to "fluffy" remote
+# 5. Push all branches and tags to "fluffy" remote
 # Using explicit heads and tags refspecs avoids GitHub rejecting hidden refs (refs/pull/*)
 # and prevents deleting existing fluffy/* branches on subsequent runs.
 echo "==> Pushing mirror refs (heads and tags) to $FLUFFY_URL..."
 git -C "$MIRROR_DIR" push fluffy "+refs/heads/*:refs/heads/*" "+refs/tags/*:refs/tags/*"
 
-# 7. Clone or update the second non-bare repo referencing the on-disk mirror
+# 6. Clone or update the second non-bare repo referencing the on-disk mirror
 if [[ -d "$WORK_DIR/.git" ]]; then
     echo "==> Working repository $WORK_DIR already exists; updating..."
     git -C "$WORK_DIR" remote set-url origin "$FLUFFY_URL"
@@ -136,7 +140,7 @@ if [[ -z "$TAG" ]]; then
     exit 0
 fi
 
-# 8. Create/checkout branch fluffy/<tag> from tag and push with upstream tracking
+# 7. Create/checkout branch fluffy/<tag> from tag and push with upstream tracking
 if git -C "$WORK_DIR" show-ref --verify --quiet "refs/heads/$FLUFFY_BRANCH"; then
     echo "==> Branch '$FLUFFY_BRANCH' already exists locally; checking it out..."
     git -C "$WORK_DIR" checkout "$FLUFFY_BRANCH"
@@ -151,7 +155,7 @@ fi
 echo "==> Pushing '$FLUFFY_BRANCH' to origin..."
 git -C "$WORK_DIR" push -u origin "$FLUFFY_BRANCH"
 
-# 9. Set the default branch on GitHub to fluffy/<tag>
+# 8. Set the default branch on GitHub to fluffy/<tag>
 echo "==> Setting default branch of $FLUFFY_REPO to '$FLUFFY_BRANCH'..."
 gh repo edit "$FLUFFY_REPO" --default-branch "$FLUFFY_BRANCH"
 

@@ -20,15 +20,23 @@ local password store, and its state from a store of its own (below).
 - `provision/`: `provision.sh` installs the runners' host tools (Fluffy's
   host-build tools, `/sw/bash`, ctypes.sh, ORAS and the Buildkite agent
   package), at the versions in `versions`.
+- `mirror/`: where every fork comes from (`remotes`, in git's config
+  format), and what keeps it current each night: `mirror`, which follows
+  a git upstream, a Subversion repository (by git-svn; its people in
+  `authors/`) or a page of release tarballs (`releases.py`; a project's
+  authors, old releases found elsewhere and gaps in `releases/`).
+  `mkmirror NAME [TAG]` sets a new fork up from a computer, and
+  `copies.py` finds releases upstream no longer has.  What can't be
+  decided by a script stops that fork's job alone, with an annotation.
 - `terraform/`:
-  - GitHub (`github.tf`): every fork (`repos.auto.tfvars.json`: its name;
-    where it comes from is `mirror/remotes` in the fluffy repository), with
+  - GitHub (`github.tf`): every fork (one for each section of
+    `mirror/remotes`), with
     its description and settings; the organization's own
     repositories, fluffy and this one, and `infra-state` (private: the
     encrypted state, below); and Actions, on only in fluffy, for its own
     workflows. Pull requests are off everywhere too (`has_pull_requests`).
-    A new fork: add it to `repos.auto.tfvars.json`, apply, then
-    `scripts/mkmirror.sh`;
+    A new fork: a section in `mirror/remotes`, apply, then
+    `mirror/mkmirror`;
   - rulesets (`rulesets.tf`), the same on every repository: tags are never
     moved or deleted; `fluffy/**` branches, fluffy's and this repository's
     working branches never deleted, and force-pushed only by repository
@@ -44,7 +52,7 @@ local password store, and its state from a store of its own (below).
     Actions secrets;
   - the mirror App's installation (`mirror-app.tf`): the repositories the
     mirror sync's GitHub App is installed on, exactly the forks of
-    `repos.auto.tfvars.json`, once its installation id is in
+    `mirror/remotes`, once its installation id is in
     `mirror-app.auto.tfvars.json` (below).
 
 - `relay/`: the Wisp relay that carries the network of Fluffy's page at
@@ -59,7 +67,7 @@ GitHub has no API for it).
 
 ## The mirror App
 
-The mirror sync (the fluffy repository's `mirror/`, on the Buildkite
+The mirror sync (`mirror/`, on the Buildkite
 `mirror` queue) pushes to the forks with a GitHub App's installation
 tokens, one per job, minted on the runner (the fluffy repository's
 `ci/mirror-token`; its NOTES.md, "Mirror sync", has the design).  The App
@@ -77,7 +85,7 @@ is made by hand, once, in this order:
    `{"mirror_app_installation_id": "<id>"}`, committed and merged to main,
    then `scripts/tf apply`.  The plan adds one resource,
    `github_app_installation_repositories.mirror`, with every fork; from
-   then on, a fork added to `repos.auto.tfvars.json` joins the
+   then on, a fork added to `mirror/remotes` joins the
    installation at the same apply.
 4. The fluffy repository's Actions secrets, typed at the prompt or read
    from the file, never on a command line: `gh secret set MIRROR_APP_ID

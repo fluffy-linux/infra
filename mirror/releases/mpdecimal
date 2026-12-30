@@ -1,0 +1,4 @@
+# Its releases before this importer have tags of their own already.
+
+[releases]
+	branch = master

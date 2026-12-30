@@ -6,8 +6,8 @@
 # fluffy repo's Actions secret MIRROR_APP_PRIVATE_KEY, never here: the
 # workflow's mirror-agent job alone has it, and mints a token per job.
 #
-# The installation has exactly the forks, var.repos: a fork added to
-# repos.auto.tfvars.json joins it at the same apply, and fluffy, infra
+# The installation has exactly the forks, local.repos: a fork added to
+# mirror/remotes joins it at the same apply, and fluffy, infra
 # and infra-state are never in it (the sync lists the installation's
 # repositories, so they are never synced either).  GitHub can't leave an
 # installation with no repositories, so it is made by hand with one fork,
@@ -32,5 +32,5 @@ resource "github_app_installation_repositories" "mirror" {
   provider              = github.user
   count                 = var.mirror_app_installation_id == null ? 0 : 1
   installation_id       = var.mirror_app_installation_id
-  selected_repositories = [for name, _ in var.repos : github_repository.fork[name].name]
+  selected_repositories = [for name, _ in local.repos : github_repository.fork[name].name]
 }

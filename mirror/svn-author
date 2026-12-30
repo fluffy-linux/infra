@@ -1,0 +1,10 @@
+#!/bin/sh
+# svn-author LOGIN: who that is, from the mailmap file $FLUFFY_MIRROR_AUTHORS,
+# for git-svn (svn.authorsProg).  One it doesn't have stops the sync.
+who=$(git -c mailmap.file="$FLUFFY_MIRROR_AUTHORS" check-mailmap "<$1>")
+if test "$who" = "<$1>"
+then
+    echo "no name for the login $1 in $FLUFFY_MIRROR_AUTHORS" >&2
+    exit 1
+fi
+echo "$who"

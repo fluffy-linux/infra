@@ -47,6 +47,10 @@ apt-get -y install --no-install-recommends \
 # mkfs.btrfs (btrfs-progs), which makes the browser's disk too.
 apt-get -y install --no-install-recommends qemu-system-x86 gdisk btrfs-progs
 
+# What the mirror sync reads that isn't git: Subversion, and release
+# tarballs however they are packed (bsdtar, bsdcat).
+apt-get -y install --no-install-recommends git-svn libarchive-tools
+
 # ctypes.sh, which swctl loads (enable -f ctypes.so), from Fluffy's fork:
 # its branch's last commit is the generated files a release tarball has,
 # so it builds from ./configure.  Every file at the commit's time, as in

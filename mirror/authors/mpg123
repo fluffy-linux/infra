@@ -1,0 +1,14 @@
+# mpg123's logins: git's mailmap format.  Names and addresses are from its
+# AUTHORS; a login that isn't there has none (login@the repository's id, as
+# git-svn writes it).
+Jonathan Yong <10walls@gmail.com> <jon_y>
+Michael Hipp <hippm@informatik.uni-tuebingen.de> <hippm>
+Nicholas J Humfrey <njh@ecs.soton.ac.uk> <njh>
+Patrick Dehne <patrick@steidle.net> <patr3ck>
+Taihei Monma <tmkk@mac.com> <taihei>
+Thomas Orgis <thomas@orgis.org> <thor>
+astifter <astifter@35dc7657-300d-0410-a2e5-dc2837fedb53> <astifter>
+guest <guest@35dc7657-300d-0410-a2e5-dc2837fedb53> <guest>
+laurent <laurent@35dc7657-300d-0410-a2e5-dc2837fedb53> <laurent>
+silbe <silbe@35dc7657-300d-0410-a2e5-dc2837fedb53> <silbe>
+tbrand <tbrand@35dc7657-300d-0410-a2e5-dc2837fedb53> <tbrand>

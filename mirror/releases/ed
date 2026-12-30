@@ -1,0 +1,74 @@
+# GNU ed.  GNU's server has 1.0 to 1.4 and 1.11 on; mirror/copies.py found
+# the others.  The ChangeLog goes from 1.13 to 1.14.1: there was no 1.14.
+
+[missing "0.1"]
+	date = 1994-04-19
+	why = "Upstream's ChangeLog says that it was released on this day.  Its tarball is at neither GNU, Fedora nor Debian (looked for on 2026-12-30); what it changed is part of the next commit."
+
+[release "0.2"]
+	author = Andrew Moore <alm@netcom.com>
+	url = https://src.fedoraproject.org/repo/pkgs/ed/ed-0.2.tar.gz/ddd57463774cae9b50e70cd51221281b/ed-0.2.tar.gz
+	sha256 = 2a8555c334b603882869c618c9b685c4e0fd1be5f4e84cb03a875f8f6c1f7a5e
+
+[release "0.3"]
+	author = Antonio Diaz Diaz <antonio@gnu.org>
+	url = https://src.fedoraproject.org/repo/pkgs/ed/ed-0.3.tar.bz2/56950c74e0239556296310a01c83ae7d/ed-0.3.tar.bz2
+	sha256 = 5ca7c9a1d7290cd8639d9c212201f56b0baaf1fc0ce4694597ee913a1bb670d7
+
+[release "0.4"]
+	url = https://src.fedoraproject.org/repo/pkgs/ed/ed-0.4.tar.bz2/b5c8606bb306671bbbb2bd708d937bcb/ed-0.4.tar.bz2
+	sha256 = fe72662d8599acf8de465ccd571e32cecb5641c073e794f035b719286df2bdf8
+
+[release "0.5"]
+	url = https://src.fedoraproject.org/repo/pkgs/ed/ed-0.5.tar.bz2/4ee21e9dcc9b5b6012c23038734e1632/ed-0.5.tar.bz2
+	sha256 = edef2bbde0fbf0d88232782a0eded323f483a0519d6fde9a3b1809056fd35f3e
+
+[missing "0.6"]
+	date = 2007-06-29
+	why = "Upstream's ChangeLog says that it was released on this day.  Its tarball is at neither GNU, Fedora nor Debian (looked for on 2026-12-30); what it changed is part of the next commit."
+
+[release "0.7"]
+	url = https://src.fedoraproject.org/repo/pkgs/ed/ed-0.7.tar.bz2/757f00d24975953da15007c04fb39c2e/ed-0.7.tar.bz2
+	sha256 = 186e8ce8ea09f2b926465ce2b93aef4a9b527169abaa69febce00a83e3e2f9ac
+	also = Debian
+
+[release "0.8"]
+	url = https://src.fedoraproject.org/repo/pkgs/ed/ed-0.8.tar.bz2/b359451fb32097974484b5ba7c19f5fb/ed-0.8.tar.bz2
+	sha256 = 37983c87cf1bd2b1162e9277d1bf304222924e9d1fb4ac05bb9be56d78e2ea1f
+
+[release "0.9"]
+	url = https://src.fedoraproject.org/repo/pkgs/ed/ed-0.9.tar.bz2/fb0c1c63ec13d8516733dd1d85c76473/ed-0.9.tar.bz2
+	sha256 = 22fa075554b669178b7c073aab5274c473d311a5a10b1ccdae2f45759e21c7f7
+
+[release "1.5"]
+	url = https://src.fedoraproject.org/repo/pkgs/ed/ed-1.5.tar.gz/e66c03d7e4c67b025d5b6093ec678267/ed-1.5.tar.gz
+	sha256 = 97dd34a49ebc9c97e414b90a087d63eafc41377a340848c97e75a9cba187fba1
+	also = Debian
+
+[release "1.6"]
+	url = https://src.fedoraproject.org/repo/pkgs/ed/ed-1.6.tar.gz/9a78593decccaa889523aa4bb555ed4b/ed-1.6.tar.gz
+	sha256 = 211c67b0c4aae277d34b1c5f842db1952e468e5905142868e4718ac838f08a65
+	also = Debian
+
+[missing "1.7"]
+	date = 2012-10-09
+	why = "Upstream's ChangeLog says that it was released on this day.  Its tarball is at neither GNU, Fedora nor Debian (looked for on 2026-12-30); what it changed is part of the next commit."
+
+[release "1.8"]
+	url = https://src.fedoraproject.org/repo/pkgs/ed/ed-1.8.tar.gz/2268d2344b3c52d23730acb2e3c942fe/ed-1.8.tar.gz
+	sha256 = 64c138d33b1ea4b9daa88e045da0619e2a43cb99a9d378417d20163f410a7273
+	also = Debian
+
+[release "1.9"]
+	url = https://src.fedoraproject.org/repo/pkgs/ed/ed-1.9.tar.gz/565b6d1d5a9a8816b9b304fc4ed9405d/ed-1.9.tar.gz
+	sha256 = d5b372cfadf073001823772272fceac2cfa87552c5cd5a8efc1c8aae61f45a88
+	also = Debian
+
+[release "1.10"]
+	url = https://src.fedoraproject.org/repo/pkgs/ed/ed-1.10.tar.lz/d1e51bb6e78417af8fb12684c31fd9eb/ed-1.10.tar.lz
+	sha256 = 9540092c12309b2f4a294fdb8f5bd25f1ad5906a627518486e7733576a637e9a
+	also = Debian
+
+[release "1.14.1"]
+	url = https://src.fedoraproject.org/repo/pkgs/ed/ed-1.14.1.tar.bz2/sha512/84396fe4e4f0bf0b591037277ff8679a08b2883207628aaa387644ad83ca5fbdaa74a581f33310e28222d2fea32a0b8ba37e579597cc7d6145df6eb956ea75db/ed-1.14.1.tar.bz2
+	sha256 = 7c9dc83fb196290d253ab1c1aef8121d410d09e9129251df360c9fac89c266de

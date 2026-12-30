@@ -1,9 +1,7 @@
-# The fluffy-linux forks: which exist (repos.auto.tfvars.json).  Where each
-# comes from is in the fluffy repository, mirror/remotes, which its mirror
-# sync reads; a fork that only one of the two lists has fails its sync.
-# The git side (the mirror, branches, tags, the default branch
-# fluffy/<tag>) is mirror/mkmirror's there.  A new fork: its name here,
-# apply; its section there; then mirror/mkmirror.
+# The fluffy-linux forks: one for each section of mirror/remotes, which says
+# where it comes from, and which the mirror sync reads too.  The git side
+# (the mirror, branches, tags, the default branch fluffy/<tag>) is
+# mirror/mkmirror's.  A new fork: a section there, apply, then mkmirror.
 #
 # Two guards against losing a repository: prevent_destroy (a plan that
 # would destroy one fails) and archive_on_destroy (a destroy would archive,
@@ -12,13 +10,13 @@
 # stop managing a repository without touching it, use a removed block with
 # destroy = false.
 
-variable "repos" {
-  description = "Every fluffy-linux fork, by repository name."
-  type        = set(string)
+locals {
+  # The names in the section headers: [remote "nano"].
+  repos = toset(flatten(regexall("(?m)^\\[[a-z-]+ \"([^\"]+)\"\\]$", file("${path.module}/../mirror/remotes"))))
 }
 
 resource "github_repository" "fork" {
-  for_each    = var.repos
+  for_each    = local.repos
   name        = each.key
   description = "${each.key}, modified for Fluffy Linux"
   visibility  = "public"

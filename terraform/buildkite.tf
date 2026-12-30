@@ -214,7 +214,7 @@ resource "buildkite_pipeline" "mirror" {
   name           = "mirror"
   slug           = "mirror"
   description    = "Mirror Fluffy Linux dependencies"
-  repository     = "https://github.com/fluffy-linux/fluffy.git"
+  repository     = "https://github.com/fluffy-linux/infra.git"
   cluster_id     = buildkite_cluster.default.id
   default_branch = "main"
   visibility     = "PUBLIC"
@@ -222,7 +222,7 @@ resource "buildkite_pipeline" "mirror" {
   # A newer build skips older ones still queued (a daily schedule that
   # waited for an agent, say): one sync covers them all.  Builds already
   # running are left to finish; the pipeline's lock/unlock gate
-  # (mirror/pipeline.yml in fluffy) keeps two from overlapping.
+  # (mirror/pipeline.yml) keeps two from overlapping.
   skip_intermediate_builds = true
   steps = chomp(<<-EOT
     steps:
