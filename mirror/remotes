@@ -440,6 +440,9 @@
 [remote "inetutils"]
 	url = https://https.git.savannah.gnu.org/git/inetutils.git
 
+[remote "iniconfig"]
+	url = https://github.com/pytest-dev/iniconfig.git
+
 [remote "inih"]
 	url = https://github.com/benhoyt/inih.git
 
@@ -970,6 +973,9 @@
 
 [remote "pygobject"]
 	url = https://gitlab.gnome.org/GNOME/pygobject.git
+
+[remote "pytest"]
+	url = https://github.com/pytest-dev/pytest.git
 
 [remote "python-dbusmock"]
 	url = https://github.com/martinpitt/python-dbusmock.git
