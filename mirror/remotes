@@ -160,6 +160,9 @@
 [remote "cwm4"]
 	url = https://github.com/CarloWood/cwm4.git
 
+[remote "cython"]
+	url = https://github.com/cython/cython.git
+
 [remote "dbus"]
 	url = https://gitlab.freedesktop.org/dbus/dbus.git
 
